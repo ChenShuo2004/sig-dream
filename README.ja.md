@@ -41,6 +41,27 @@ PostgreSQL やログイン設定なしで、デスクトップ版またはポー
 | --- | --- | --- |
 | [![脚本スタジオ](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4)<br/><sub>脚本 → 2K 設定画 → 16 コンテ＆実写生成 · [1080p MP4](docs/demos/03-script-studio.mp4)</sub> | [![リメイクスタジオ](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4)<br/><sub>動き解析 → 新キャラ差し替え → 16:9 動画 · [1080p MP4](docs/demos/04-replication-studio.mp4)</sub> | [![差し替えスタジオ](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4)<br/><sub>元動画 ⇄ 新人物＆吹き替え同時比較 · [1080p MP4](docs/demos/06-replacement-studio.mp4)</sub> |
 
+---
+
+## スポンサー
+
+<table>
+  <tr>
+    <td width="220" align="center" valign="middle">
+      <a href="https://mozhenzhen.com/go/sig-dream">
+        <img src="docs/sponsors/mozhenzhen.jpg" width="200" alt="模真真 AI 価格比較・モデル検証プラットフォーム">
+      </a>
+    </td>
+    <td valign="middle">
+      <b>AI を賢く選ぶ｜模真真（Mozhenzhen）</b><br>
+      無料の AI 価格比較・モデル検証プラットフォーム：<b>2,000+ モデル · 35万+ チャネル</b>の公式プラン・従量 API・パッケージ価格を横断比較し、<b>5,000+ リレーサイト · 10万件のレポート</b>で真偽や実ユーザー評判を確認できます。さらに <b>1,200+ 販売者 · 2万+ 商品</b>のアカウント/チャージ案内や毎日の無料枠情報も掲載。AI サービス自体は販売せず、データのみで順位付けしています。<br><br>
+      👉 <a href="https://mozhenzhen.com/go/sig-dream">sig-dream 専用リンクから模真真を見る</a>（購入前に価格・真偽・評判をチェック）
+    </td>
+  </tr>
+</table>
+
+---
+
 ## ダウンロード & クイックスタート
 
 ### 1. デスクトップアプリ（おすすめ・Node.js 不要）

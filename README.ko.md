@@ -41,6 +41,27 @@ PostgreSQL이나 로그인 없이 데스크톱 앱 또는 포터블 패키지를
 | --- | --- | --- |
 | [![대본 스튜디오](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4)<br/><sub>대본 → 2K 설정 시트 → 16컷 영상 생성 · [1080p MP4](docs/demos/03-script-studio.mp4)</sub> | [![복제 스튜디오](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4)<br/><sub>모션 분석 → 새 캐릭터 교체 → 16:9 액션 · [1080p MP4](docs/demos/04-replication-studio.mp4)</sub> | [![교체 스튜디오](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4)<br/><sub>원본 영상 ⇄ 인물·음성 동시 교체 비교 · [1080p MP4](docs/demos/06-replacement-studio.mp4)</sub> |
 
+---
+
+## 스폰서
+
+<table>
+  <tr>
+    <td width="220" align="center" valign="middle">
+      <a href="https://mozhenzhen.com/go/sig-dream">
+        <img src="docs/sponsors/mozhenzhen.jpg" width="200" alt="Mozhenzhen AI 가격 비교 및 모델 검증 플랫폼">
+      </a>
+    </td>
+    <td valign="middle">
+      <b>AI 비용 낭비 없이 비교｜模真真 (Mozhenzhen)</b><br>
+      무료 AI 가격 비교 및 모델 검증 플랫폼: <b>2,000+ 모델 · 35만+ 채널</b>의 공식 구독·종량제 API·패키지 가격을 한눈에 비교하고, <b>5,000+ 중계 사이트 · 10만 건 리포트</b>로 모델 진위와 실제 사용자 후기를 확인할 수 있습니다. <b>1,200+ 판매처 · 2만+ 상품</b>의 계정/충전 가이드와 매일 업데이트되는 무료 크레딧 혜택도 제공합니다. 자체 AI 서비스를 판매하지 않으며 오직 데이터로만 순위를 매깁니다.<br><br>
+      👉 <a href="https://mozhenzhen.com/go/sig-dream">sig-dream 전용 링크로 Mozhenzhen 방문하기</a> (결제 전 가격·진위·후기 확인)
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 다운로드 & 빠른 시작
 
 ### 1. 데스크톱 앱 다운로드 (추천 · Node.js 불필요)

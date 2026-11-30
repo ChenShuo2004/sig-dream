@@ -52,6 +52,25 @@
 
 ---
 
+## 赞助商
+
+<table>
+  <tr>
+    <td width="220" align="center" valign="middle">
+      <a href="https://mozhenzhen.com/go/sig-dream">
+        <img src="docs/sponsors/mozhenzhen.jpg" width="200" alt="模真真 AI 比价与验真平台">
+      </a>
+    </td>
+    <td valign="middle">
+      <b>买 AI 别花冤枉钱｜模真真</b><br>
+      免费的 AI 比价与验真平台：<b>2000+ 模型 · 35 万+ 渠道</b>，对比官方订阅、按量 API 与套餐价格；汇集 <b>5000+ 中转站 · 10 万份报告</b>，查模型真假与用户口碑。提供 <b>1200+ 号商 · 2 万+ 商品</b>的买号/充值导航，每天更新免费额度和羊毛活动。模真真自己不卖任何 AI 服务，排名只看数据。<br><br>
+      👉 通过 <a href="https://mozhenzhen.com/go/sig-dream">sig-dream 专属链接访问模真真</a>，买 AI 前先查价格、真假和口碑。
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Agent 接入
 
 在 Agent → 连接 中选择 Codex、Claude、Cursor、Grok Build、OpenCode、Antigravity、Muse Code 或 Pi，复制对应的 MCP 命令或配置。其他支持本地 MCP stdio 的客户端可使用通用入口。版本差异、操作步骤与验证方法见 [Agent 接入指南](docs/agent-connections.md)。

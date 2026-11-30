@@ -52,6 +52,25 @@ No PostgreSQL, no login server — download the native desktop app or portable b
 
 ---
 
+## Sponsor
+
+<table>
+  <tr>
+    <td width="220" align="center" valign="middle">
+      <a href="https://mozhenzhen.com/go/sig-dream">
+        <img src="docs/sponsors/mozhenzhen.jpg" width="200" alt="Mozhenzhen AI price comparison and model verification">
+      </a>
+    </td>
+    <td valign="middle">
+      <b>Spend Smarter on AI | Mozhenzhen</b><br>
+      Free AI price comparison and model verification: <b>2,000+ models · 350,000+ channels</b> covering official subscriptions, pay-as-you-go APIs, and packages; <b>5,000+ relay providers · 100,000 reports</b> for model checks and user reviews. Browse <b>1,200+ sellers · 20,000+ listings</b> for accounts and top-ups, plus daily free-credit deals. Mozhenzhen does not sell AI services; rankings are based on data.<br><br>
+      👉 Visit Mozhenzhen via the <a href="https://mozhenzhen.com/go/sig-dream">sig-dream partner link</a> to check prices, model authenticity, and reviews before buying.
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Agent Integration
 
 Open **Agent → Connect** inside the app to copy ready-to-use MCP commands/configs for **Codex, Claude, Cursor, Grok Build, OpenCode, Antigravity, Muse Code, or Pi** (plus a generic local stdio MCP entry for other clients). See the full [Agent Connection Guide](docs/agent-connections.md) for setup details and verification.
