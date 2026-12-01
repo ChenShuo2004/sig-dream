@@ -18,12 +18,15 @@
 [![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![关注作者 X](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%E4%BD%9C%E8%80%85-%40ChenshuoAI-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
+[![产品介绍页](https://img.shields.io/badge/%E6%9C%89%E6%B8%A9%E5%BA%A6AI-%E4%BA%A7%E5%93%81%E9%A1%B5-111111?style=for-the-badge)](https://aiyouwendu.com/zh/products/sig-dream/)
 
 [使用手册](docs/user-manual.md) · [快速安装](#开箱即用下载与快速启动) · [宣传片与演示](#宣传片与功能演示) · [核心工作区](#核心工作区) · [Agent 接入](#agent-接入) · [支持模型](#支持的模型与渠道) · [企业版（闭源）](#企业版不开源) · [常见问题](#常见问题)
 
 </div>
 
 <br/>
+
+> 🌐 **官网与对比指南**：[sig-dream — 本地优先 AI 无限画布与视频工作室](https://aiyouwendu.com/zh/products/sig-dream/) · [sig-dream vs ComfyUI vs InvokeAI 对比](https://aiyouwendu.com/zh/guides/sig-dream-vs-comfyui-vs-invokeai/) · 由 [有温度AI](https://aiyouwendu.com/zh/) 开源维护。
 
 <div align="center">
   <a href="docs/demos/00-fast-hype-promo.mp4">
@@ -309,7 +312,7 @@ sig-dream/
 ## 致谢与许可证
 
 - sig-dream 基于 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas)（MIT License）二次开发，在其无限画布、生图、视频与 Agent 能力之上，扩展了剧本 / 复刻 / 替换三大工作室、多渠道视频模型适配与开箱即用桌面/便携打包方案。原项目许可证保留于 [LICENSE.upstream-infinite-canvas](LICENSE.upstream-infinite-canvas)。
-- 本项目采用 [MIT License](LICENSE) 开源，欢迎 Star、Fork、Issue 与 PR。
+- 本项目采用 [MIT License](LICENSE) 开源 · 由 [有温度AI](https://aiyouwendu.com/zh/products/sig-dream/) 团队开源维护，欢迎 Star、Fork、Issue 与 PR。
 
 <div align="center">
 

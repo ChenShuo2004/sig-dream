@@ -17,10 +17,13 @@ PostgreSQL やログイン設定なしで、デスクトップ版またはポー
 [![Latest Release](https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=for-the-badge&color=111111&labelColor=e4e4e7&label=Release)](https://github.com/ChenShuo2004/sig-dream/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
+[![製品ページ](https://img.shields.io/badge/Warmth%20Visual-%E8%A3%BD%E5%93%81%E3%83%9A%E3%83%BC%E3%82%B8-111111?style=for-the-badge)](https://aiyouwendu.com/ja/products/sig-dream/)
 
 </div>
 
 <br/>
+
+> 🌐 **公式ページ・比較ガイド**：[sig-dream — ローカル完結 AI 無限キャンバス＆動画スタジオ](https://aiyouwendu.com/ja/products/sig-dream/) · [sig-dream vs ComfyUI vs InvokeAI](https://aiyouwendu.com/ja/guides/sig-dream-vs-comfyui-vs-invokeai/) · [Warmth Visual](https://aiyouwendu.com/ja/) によるオープンソース開発。
 
 <div align="center">
   <a href="docs/demos/00-fast-hype-promo.mp4">

@@ -18,12 +18,15 @@ No PostgreSQL, no login server — download the native desktop app or portable b
 [![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![Follow @ChenshuoAI](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
+[![Product Page](https://img.shields.io/badge/Warmth%20Visual-Product%20Page-111111?style=for-the-badge)](https://aiyouwendu.com/products/sig-dream/)
 
 [Download & Quick Start](#download--quick-start) · [Promo & Demos](#promo-film--feature-demos) · [Workspaces](#workspaces) · [Agent Setup](#agent-integration) · [Providers](#supported-models--providers) · [Enterprise (Closed-Source)](#enterprise-edition-closed-source) · [FAQ](#faq)
 
 </div>
 
 <br/>
+
+> 🌐 **Official Page & Comparison Guide**: [sig-dream — Local-First AI Infinite Canvas & Video Studio](https://aiyouwendu.com/products/sig-dream/) · [sig-dream vs ComfyUI vs InvokeAI](https://aiyouwendu.com/guides/sig-dream-vs-comfyui-vs-invokeai/) · Created & open-sourced by [Warmth Visual](https://aiyouwendu.com/).
 
 <div align="center">
   <a href="docs/demos/00-fast-hype-promo.mp4">
@@ -261,7 +264,7 @@ Yes. `v0.2.0` was an early build coupled to an older backend architecture. Start
 ## Credits & License
 
 - Built on [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) (MIT License), extended with Script / Replication / Replacement studios, multi-provider video adapters, and out-of-the-box desktop/portable packaging. Original license preserved at [LICENSE.upstream-infinite-canvas](LICENSE.upstream-infinite-canvas).
-- Licensed under the [MIT License](LICENSE).
+- Licensed under the [MIT License](LICENSE) · Created & maintained by [Warmth Visual](https://aiyouwendu.com/products/sig-dream/).
 
 <div align="center">
 

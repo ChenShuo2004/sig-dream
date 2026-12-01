@@ -17,10 +17,13 @@ PostgreSQL이나 로그인 없이 데스크톱 앱 또는 포터블 패키지를
 [![Latest Release](https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=for-the-badge&color=111111&labelColor=e4e4e7&label=Release)](https://github.com/ChenShuo2004/sig-dream/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
+[![제품 페이지](https://img.shields.io/badge/Warmth%20Visual-%EC%A0%9C%ED%92%88%20%ED%8E%98%EC%9D%B4%EC%A7%80-111111?style=for-the-badge)](https://aiyouwendu.com/ko/products/sig-dream/)
 
 </div>
 
 <br/>
+
+> 🌐 **공식 페이지 & 비교 가이드**: [sig-dream — 로컬 우선 AI 무한 캔버스 & 영상 스튜디오](https://aiyouwendu.com/ko/products/sig-dream/) · [sig-dream vs ComfyUI vs InvokeAI](https://aiyouwendu.com/ko/guides/sig-dream-vs-comfyui-vs-invokeai/) · [Warmth Visual](https://aiyouwendu.com/ko/) 오픈소스 유지보수.
 
 <div align="center">
   <a href="docs/demos/00-fast-hype-promo.mp4">
