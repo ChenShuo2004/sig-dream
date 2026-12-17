@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="desktop/assets/icon.png" alt="sig-dream" width="88" />
-
-# sig-dream
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
+</a>
 
 **로컬 우선 오픈 소스 AI 무한 캔버스와 영상 스튜디오**
 
@@ -17,16 +17,16 @@
 
 **[데스크톱 앱 다운로드](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [소개 영상](docs/demos/00-fast-hype-promo.mp4) · [사용 설명서(중국어)](docs/user-manual.md) · [공식 사이트](https://aiyouwendu.com/ko/products/sig-dream/)
 
-<a href="docs/demos/02-infinite-canvas.mp4">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
-    <img src="docs/screenshots/canvas-edit-light.jpg" alt="캔버스에서 참조 이미지 편집" width="100%" />
-  </picture>
-</a>
-
 [제작 사례](#제작-사례) · [빠른 시작](#빠른-시작) · [첫 장면 만들기](#첫-장면-만들기) · [에이전트 연결](#에이전트-연결) · [주요 기능](#주요-기능)
 
 </div>
+
+<details>
+<summary><b>전체 72개 항목과 아이콘 보기 (모델은 시리즈별 집계, 제공업체에 따라 지원 범위가 달라집니다)</b></summary>
+
+[![sig-dream catalog](docs/screenshots/sig-dream-catalog.png)](docs/screenshots/sig-dream-catalog.png)
+
+</details>
 
 ## 제작 사례
 
@@ -117,6 +117,13 @@ Codex · Claude · Cursor · Grok Build · OpenCode · Antigravity · Muse Code 
 ## 주요 기능
 
 [홈](docs/screenshots/home-overview-light.jpg) · [스킬](docs/screenshots/skills-center-dark.jpg) · [비교 가이드](https://aiyouwendu.com/ko/guides/sig-dream-vs-comfyui-vs-invokeai/)
+
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
+    <img src="docs/screenshots/canvas-edit-light.jpg" alt="캔버스에서 참조 이미지 편집" width="100%" />
+  </picture>
+</a>
 
 - **무한 캔버스 (`/canvas`)**: 이미지·영상·텍스트 노드 연결, 그룹 참조, 마스크 편집, Canvas Agent 협업.
 - **3대 스튜디오 (`/studio/*`)**: 대본 스튜디오(캐릭터/배경/스토리보드 생성), 복제 스튜디오, 교체 스튜디오.

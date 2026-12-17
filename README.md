@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="desktop/assets/icon.png" alt="sig-dream" width="88" />
-
-# sig-dream
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
+</a>
 
 **本地优先的开源 AI 无限画布与视频工作室**
 
@@ -17,16 +17,16 @@
 
 **[下载桌面版](https://github.com/ChenShuo2004/sig-dream/releases/latest)**　·　[观看宣传片](docs/demos/00-fast-hype-promo.mp4)　·　[使用手册](docs/user-manual.md)　·　[产品官网](https://aiyouwendu.com/zh/products/sig-dream/)
 
-<a href="docs/demos/02-infinite-canvas.mp4">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
-    <img src="docs/screenshots/canvas-edit-light.jpg" alt="无限画布中连接角色参考图与生成节点，编辑提示词并对比结果" width="100%" />
-  </picture>
-</a>
-
 [创作案例](#创作案例) · [快速开始](#快速开始) · [第一个镜头](#第一个镜头) · [Agent 接入](#agent-接入) · [模型与渠道](#支持的模型与渠道) · [开发](#本地开发测试与打包) · [企业版](#企业版不开源) · [常见问题](#常见问题)
 
 </div>
+
+<details>
+<summary><b>查看全部 72 项及图标（模型按系列统计，实际可用性取决于渠道）</b></summary>
+
+[![sig-dream catalog](docs/screenshots/sig-dream-catalog.png)](docs/screenshots/sig-dream-catalog.png)
+
+</details>
 
 ## 创作案例
 
@@ -129,6 +129,13 @@ npm run dev
 ## 核心工作区
 
 [首页总览](docs/screenshots/home-overview-light.jpg) · [技能中心截图](docs/screenshots/skills-center-dark.jpg) · [与 ComfyUI、InvokeAI 的对比指南](https://aiyouwendu.com/zh/guides/sig-dream-vs-comfyui-vs-invokeai/)
+
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
+    <img src="docs/screenshots/canvas-edit-light.jpg" alt="无限画布中连接角色参考图与生成节点，编辑提示词并对比结果" width="100%" />
+  </picture>
+</a>
 
 | 工作区 | 路由 | 适用场景与核心能力 |
 | --- | --- | --- |

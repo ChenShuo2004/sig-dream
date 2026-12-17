@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="desktop/assets/icon.png" alt="sig-dream" width="88" />
-
-# sig-dream
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
+</a>
 
 **An open-source, local-first AI canvas and video studio**
 
@@ -17,16 +17,16 @@ Connect characters, settings and storyboards on one canvas. Pick a frame and tur
 
 **[Download desktop app](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [Watch trailer](docs/demos/00-fast-hype-promo.mp4) · [Manual (Chinese)](docs/user-manual.md) · [Website](https://aiyouwendu.com/products/sig-dream/)
 
-<a href="docs/demos/02-infinite-canvas.mp4">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
-    <img src="docs/screenshots/canvas-edit-light.jpg" alt="Editing a reference image on the canvas" width="100%" />
-  </picture>
-</a>
-
 [Examples](#examples) · [Quick start](#quick-start) · [Your first shot](#your-first-shot) · [Connect an agent](#connect-an-agent) · [Workspaces](#workspaces)
 
 </div>
+
+<details>
+<summary><b>View all 72 entries and icons (models grouped by family, availability varies by provider)</b></summary>
+
+[![sig-dream catalog](docs/screenshots/sig-dream-catalog.png)](docs/screenshots/sig-dream-catalog.png)
+
+</details>
 
 ## Examples
 
@@ -124,6 +124,13 @@ Codex · Claude · Cursor · Grok Build · OpenCode · Antigravity · Muse Code 
 ## Workspaces
 
 [Home](docs/screenshots/home-overview-light.jpg) · [Skills](docs/screenshots/skills-center-dark.jpg) · [Comparison](https://aiyouwendu.com/guides/sig-dream-vs-comfyui-vs-invokeai/)
+
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
+    <img src="docs/screenshots/canvas-edit-light.jpg" alt="Editing a reference image on the canvas" width="100%" />
+  </picture>
+</a>
 
 | Workspace | Route | What it does |
 | --- | --- | --- |

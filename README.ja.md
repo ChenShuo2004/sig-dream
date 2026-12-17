@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="desktop/assets/icon.png" alt="sig-dream" width="88" />
-
-# sig-dream
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
+</a>
 
 **ローカルファーストのオープンソース AI 無限キャンバス＆動画スタジオ**
 
@@ -17,16 +17,16 @@
 
 **[デスクトップ版を入手](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [紹介動画](docs/demos/00-fast-hype-promo.mp4) · [マニュアル（中国語）](docs/user-manual.md) · [公式サイト](https://aiyouwendu.com/ja/products/sig-dream/)
 
-<a href="docs/demos/02-infinite-canvas.mp4">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
-    <img src="docs/screenshots/canvas-edit-light.jpg" alt="キャンバスで参照画像を編集" width="100%" />
-  </picture>
-</a>
-
 [制作例](#制作例) · [クイックスタート](#クイックスタート) · [最初のカット](#最初のカット) · [エージェント連携](#エージェント連携) · [主な機能](#主な機能)
 
 </div>
+
+<details>
+<summary><b>全72項目とアイコンを見る（モデルはシリーズ別、利用可否は提供元によります）</b></summary>
+
+[![sig-dream catalog](docs/screenshots/sig-dream-catalog.png)](docs/screenshots/sig-dream-catalog.png)
+
+</details>
 
 ## 制作例
 
@@ -117,6 +117,13 @@ Codex · Claude · Cursor · Grok Build · OpenCode · Antigravity · Muse Code 
 ## 主な機能
 
 [ホーム](docs/screenshots/home-overview-light.jpg) · [スキル](docs/screenshots/skills-center-dark.jpg) · [比較ガイド](https://aiyouwendu.com/ja/guides/sig-dream-vs-comfyui-vs-invokeai/)
+
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
+    <img src="docs/screenshots/canvas-edit-light.jpg" alt="キャンバスで参照画像を編集" width="100%" />
+  </picture>
+</a>
 
 - **無限キャンバス（`/canvas`）**：画像・動画・テキストノードの接続、グループ参照、マスク編集、Canvas Agent 連携。
 - **3 つのスタジオ（`/studio/*`）**：脚本スタジオ（キャラ・背景・絵コンテ一括生成）、リメイクスタジオ、差し替えスタジオ。
