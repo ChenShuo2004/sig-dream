@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="docs/demos/02-infinite-canvas.mp4">
+<a href="docs/demos/00-fast-hype-promo.mp4">
   <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
 </a>
 
@@ -15,11 +15,23 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![X](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=flat-square&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
 
-**[데스크톱 앱 다운로드](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [소개 영상](docs/demos/00-fast-hype-promo.mp4) · [사용 설명서(중국어)](docs/user-manual.md) · [공식 사이트](https://aiyouwendu.com/ko/products/sig-dream/)
+**[데스크톱 앱 다운로드](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [소개 영상](docs/demos/00-fast-hype-promo.mp4) · [사용 설명서(중국어)](docs/user-manual.md) · [공식 사이트](https://aiyouwendu.com/ko/products/sig-dream/) · [영상 데모](#영상-데모) · [작업 공간 둘러보기](#작업-공간-둘러보기)
 
 [제작 사례](#제작-사례) · [빠른 시작](#빠른-시작) · [첫 장면 만들기](#첫-장면-만들기) · [에이전트 연결](#에이전트-연결) · [주요 기능](#주요-기능)
 
 </div>
+
+## 영상 데모
+
+미리보기를 누르면 전체 영상이 열립니다.
+
+| 예고편 · 32초 | 전체 제품 소개 · 68초 |
+| --- | --- |
+| [![예고편 · 32초](docs/screenshots/fast-hype-promo.gif)](docs/demos/00-fast-hype-promo.mp4) | [![전체 제품 소개 · 68초](docs/tour/overview.gif)](docs/demos/00-full-overview-promo.mp4) |
+
+| 모델 설정 | 무한 캔버스 | 복제 및 교체 |
+| --- | --- | --- |
+| [![모델 설정](docs/demos/01-overview-and-config.gif)](docs/demos/01-overview-and-config.mp4) | [![무한 캔버스](docs/demos/02-infinite-canvas.gif)](docs/demos/02-infinite-canvas.mp4) | [![복제 및 교체](docs/demos/04-replication-and-replacement.gif)](docs/demos/04-replication-and-replacement.mp4) |
 
 <details>
 <summary><b>전체 72개 항목과 아이콘 보기 (모델은 시리즈별 집계, 제공업체에 따라 지원 범위가 달라집니다)</b></summary>
@@ -35,7 +47,15 @@
 | [![대본 스튜디오](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4) | [![복제 스튜디오](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4) | [![교체 스튜디오](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4) |
 | 캐릭터와 배경을 정하고 대본을 16개 숏으로 나눕니다. | 추격 장면의 동작과 카메라 움직임을 분석해 내 캐릭터로 재현합니다. | 교체 전후의 인물과 목소리, 입 모양을 비교합니다. |
 
-[모델 설정](docs/demos/01-overview-and-config.mp4) · [캔버스 사용법](docs/demos/02-infinite-canvas.mp4)
+## 작업 공간 둘러보기
+
+이미지를 클릭하면 원본 크기로 볼 수 있습니다.
+
+[![홈, 프롬프트 라이브러리 및 스킬](docs/tour/workspace.jpg)](docs/tour/workspace.jpg)
+
+[![캔버스 전체 보기, 노드 및 참조 이미지 편집](docs/tour/canvas.jpg)](docs/tour/canvas.jpg)
+
+[![대본, 복제 및 교체 스튜디오](docs/tour/studios.jpg)](docs/tour/studios.jpg)
 
 ## 빠른 시작
 

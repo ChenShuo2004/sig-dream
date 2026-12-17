@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="docs/demos/02-infinite-canvas.mp4">
+<a href="docs/demos/00-fast-hype-promo.mp4">
   <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
 </a>
 
@@ -15,11 +15,23 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![关注作者 X](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%E4%BD%9C%E8%80%85-%40ChenshuoAI-111111?style=flat-square&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
 
-**[下载桌面版](https://github.com/ChenShuo2004/sig-dream/releases/latest)**　·　[观看宣传片](docs/demos/00-fast-hype-promo.mp4)　·　[使用手册](docs/user-manual.md)　·　[产品官网](https://aiyouwendu.com/zh/products/sig-dream/)
+**[下载桌面版](https://github.com/ChenShuo2004/sig-dream/releases/latest)**　·　[观看宣传片](docs/demos/00-fast-hype-promo.mp4)　·　[使用手册](docs/user-manual.md)　·　[产品官网](https://aiyouwendu.com/zh/products/sig-dream/) · [视频演示](#视频演示) · [工作区全景](#工作区全景)
 
 [创作案例](#创作案例) · [快速开始](#快速开始) · [第一个镜头](#第一个镜头) · [Agent 接入](#agent-接入) · [模型与渠道](#支持的模型与渠道) · [开发](#本地开发测试与打包) · [企业版](#企业版不开源) · [常见问题](#常见问题)
 
 </div>
+
+## 视频演示
+
+点击动图打开完整视频。
+
+| 宣传片 · 32 秒 | 完整产品介绍 · 68 秒 |
+| --- | --- |
+| [![宣传片 · 32 秒](docs/screenshots/fast-hype-promo.gif)](docs/demos/00-fast-hype-promo.mp4) | [![完整产品介绍 · 68 秒](docs/tour/overview.gif)](docs/demos/00-full-overview-promo.mp4) |
+
+| 模型配置 | 无限画布 | 复刻与替换 |
+| --- | --- | --- |
+| [![模型配置](docs/demos/01-overview-and-config.gif)](docs/demos/01-overview-and-config.mp4) | [![无限画布](docs/demos/02-infinite-canvas.gif)](docs/demos/02-infinite-canvas.mp4) | [![复刻与替换](docs/demos/04-replication-and-replacement.gif)](docs/demos/04-replication-and-replacement.mp4) |
 
 <details>
 <summary><b>查看全部 72 项及图标（模型按系列统计，实际可用性取决于渠道）</b></summary>
@@ -35,7 +47,15 @@
 | [![剧本工作室](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4) | [![复刻工作室](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4) | [![替换工作室](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4) |
 | **剧本工作室** · 先做角色和场景设定，再把剧本拆成 16 段分镜。 | **复刻工作室** · 拆解追逐戏的动作和运镜，换用自己的角色逐段生成。 | **替换工作室** · 对照原片和新版口播，查看人物、配音与口型的变化。 |
 
-点击动图查看 MP4。也可以看 [模型配置演示](docs/demos/01-overview-and-config.mp4) 或 [无限画布演示](docs/demos/02-infinite-canvas.mp4)。
+## 工作区全景
+
+点击全景图查看高清原图。
+
+[![首页、提示词库与技能中心](docs/tour/workspace.jpg)](docs/tour/workspace.jpg)
+
+[![画布全局、节点与参考图编辑](docs/tour/canvas.jpg)](docs/tour/canvas.jpg)
+
+[![剧本、复刻与替换工作室](docs/tour/studios.jpg)](docs/tour/studios.jpg)
 
 ## 快速开始
 

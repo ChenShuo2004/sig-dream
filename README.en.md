@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="docs/demos/02-infinite-canvas.mp4">
+<a href="docs/demos/00-fast-hype-promo.mp4">
   <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
 </a>
 
@@ -15,11 +15,23 @@ Connect characters, settings and storyboards on one canvas. Pick a frame and tur
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![X](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=flat-square&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
 
-**[Download desktop app](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [Watch trailer](docs/demos/00-fast-hype-promo.mp4) · [Manual (Chinese)](docs/user-manual.md) · [Website](https://aiyouwendu.com/products/sig-dream/)
+**[Download desktop app](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [Watch trailer](docs/demos/00-fast-hype-promo.mp4) · [Manual (Chinese)](docs/user-manual.md) · [Website](https://aiyouwendu.com/products/sig-dream/) · [Video tour](#video-tour) · [Workspace gallery](#workspace-gallery)
 
 [Examples](#examples) · [Quick start](#quick-start) · [Your first shot](#your-first-shot) · [Connect an agent](#connect-an-agent) · [Workspaces](#workspaces)
 
 </div>
+
+## Video tour
+
+Select a preview to open the full video.
+
+| Trailer · 32s | Full walkthrough · 68s |
+| --- | --- |
+| [![Trailer · 32s](docs/screenshots/fast-hype-promo.gif)](docs/demos/00-fast-hype-promo.mp4) | [![Full walkthrough · 68s](docs/tour/overview.gif)](docs/demos/00-full-overview-promo.mp4) |
+
+| Model setup | Infinite canvas | Replication and replacement |
+| --- | --- | --- |
+| [![Model setup](docs/demos/01-overview-and-config.gif)](docs/demos/01-overview-and-config.mp4) | [![Infinite canvas](docs/demos/02-infinite-canvas.gif)](docs/demos/02-infinite-canvas.mp4) | [![Replication and replacement](docs/demos/04-replication-and-replacement.gif)](docs/demos/04-replication-and-replacement.mp4) |
 
 <details>
 <summary><b>View all 72 entries and icons (models grouped by family, availability varies by provider)</b></summary>
@@ -35,7 +47,15 @@ Connect characters, settings and storyboards on one canvas. Pick a frame and tur
 | [![Script Studio](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4) | [![Replication Studio](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4) | [![Replacement Studio](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4) |
 | Design the cast and locations, then break the script into 16 shots. | Study a chase scene and recreate its camera moves with your own character. | Compare the speaker, voice and lip movements before and after replacement. |
 
-[Provider setup](docs/demos/01-overview-and-config.mp4) · [Canvas walkthrough](docs/demos/02-infinite-canvas.mp4)
+## Workspace gallery
+
+Open each image at full resolution.
+
+[![Home, prompt library and skills](docs/tour/workspace.jpg)](docs/tour/workspace.jpg)
+
+[![Project map, nodes and reference editing](docs/tour/canvas.jpg)](docs/tour/canvas.jpg)
+
+[![Script, replication and replacement studios](docs/tour/studios.jpg)](docs/tour/studios.jpg)
 
 ## Quick start
 

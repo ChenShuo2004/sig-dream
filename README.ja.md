@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="docs/demos/02-infinite-canvas.mp4">
+<a href="docs/demos/00-fast-hype-promo.mp4">
   <img src="docs/screenshots/sig-dream-banner.png" alt="sig-dream | 8 Agents · 8 Video · 7 Image · 10 Text · 2 Audio · 3 Studios · 34 Skills" width="100%" />
 </a>
 
@@ -15,11 +15,23 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![X](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=flat-square&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
 
-**[デスクトップ版を入手](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [紹介動画](docs/demos/00-fast-hype-promo.mp4) · [マニュアル（中国語）](docs/user-manual.md) · [公式サイト](https://aiyouwendu.com/ja/products/sig-dream/)
+**[デスクトップ版を入手](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [紹介動画](docs/demos/00-fast-hype-promo.mp4) · [マニュアル（中国語）](docs/user-manual.md) · [公式サイト](https://aiyouwendu.com/ja/products/sig-dream/) · [動画デモ](#動画デモ) · [ワークスペース一覧](#ワークスペース一覧)
 
 [制作例](#制作例) · [クイックスタート](#クイックスタート) · [最初のカット](#最初のカット) · [エージェント連携](#エージェント連携) · [主な機能](#主な機能)
 
 </div>
+
+## 動画デモ
+
+プレビューをクリックすると動画全編を開けます。
+
+| 紹介映像 · 32秒 | 製品ツアー · 68秒 |
+| --- | --- |
+| [![紹介映像 · 32秒](docs/screenshots/fast-hype-promo.gif)](docs/demos/00-fast-hype-promo.mp4) | [![製品ツアー · 68秒](docs/tour/overview.gif)](docs/demos/00-full-overview-promo.mp4) |
+
+| モデル設定 | 無限キャンバス | リメイクと差し替え |
+| --- | --- | --- |
+| [![モデル設定](docs/demos/01-overview-and-config.gif)](docs/demos/01-overview-and-config.mp4) | [![無限キャンバス](docs/demos/02-infinite-canvas.gif)](docs/demos/02-infinite-canvas.mp4) | [![リメイクと差し替え](docs/demos/04-replication-and-replacement.gif)](docs/demos/04-replication-and-replacement.mp4) |
 
 <details>
 <summary><b>全72項目とアイコンを見る（モデルはシリーズ別、利用可否は提供元によります）</b></summary>
@@ -35,7 +47,15 @@
 | [![脚本スタジオ](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4) | [![リメイクスタジオ](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4) | [![差し替えスタジオ](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4) |
 | 登場人物と舞台を決め、脚本を16カットに分解。 | 追跡シーンの動きとカメラワークを分析し、自分のキャラクターで再現。 | 差し替え前後の人物、声、口の動きを比較。 |
 
-[モデル設定](docs/demos/01-overview-and-config.mp4) · [キャンバスの操作](docs/demos/02-infinite-canvas.mp4)
+## ワークスペース一覧
+
+画像をクリックすると原寸で表示されます。
+
+[![ホーム、プロンプト集、スキル](docs/tour/workspace.jpg)](docs/tour/workspace.jpg)
+
+[![全体図、ノード、参照画像の編集](docs/tour/canvas.jpg)](docs/tour/canvas.jpg)
+
+[![脚本、リメイク、差し替えスタジオ](docs/tour/studios.jpg)](docs/tour/studios.jpg)
 
 ## クイックスタート
 
