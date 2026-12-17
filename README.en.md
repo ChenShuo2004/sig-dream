@@ -1,59 +1,108 @@
 <div align="center">
 
-<img src="desktop/assets/icon.png" alt="sig-dream logo" width="84" height="84" />
+<img src="desktop/assets/icon.png" alt="sig-dream" width="88" />
 
 # sig-dream
 
-**An open-source, zero-database, ready-to-run local-first AI infinite canvas & creative video studio**
+**An open-source, local-first AI canvas and video studio**
 
-Chain **AI image generation, multi-reference editing, video generation, 34+ built-in creative & animation Skills, and 8 MCP Canvas Agents** on one infinite canvas — with built-in **Script**, **Replication**, and **Replacement** studios.  
-No PostgreSQL, no login server — download the native desktop app or portable bundle, add your API key, and start creating in 30 seconds.
+Connect characters, settings and storyboards on one canvas. Pick a frame and turn it into your next shot.
 
-[![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-27272a?style=for-the-badge)](README.md)
-[![English](https://img.shields.io/badge/English-111111?style=for-the-badge&logo=readme&logoColor=white)](README.en.md)
-[![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-f4f4f5?style=for-the-badge&labelColor=f4f4f5&color=18181b)](README.ja.md)
-[![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-f4f4f5?style=for-the-badge&labelColor=f4f4f5&color=18181b)](README.ko.md)
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Latest Release](https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=for-the-badge&color=111111&labelColor=e4e4e7&label=Release)](https://github.com/ChenShuo2004/sig-dream/releases/latest)
-[![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
-[![Follow @ChenshuoAI](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
-[![Product Page](https://img.shields.io/badge/Warmth%20Visual-Product%20Page-111111?style=for-the-badge)](https://aiyouwendu.com/products/sig-dream/)
+[![Latest Release](https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=flat-square&color=111111&labelColor=e4e4e7&label=Release)](https://github.com/ChenShuo2004/sig-dream/releases/latest)
+[![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=flat-square&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=f4f4f5&color=18181b)](LICENSE)
+[![X](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=flat-square&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
 
-[Download & Quick Start](#download--quick-start) · [Promo & Demos](#promo-film--feature-demos) · [Workspaces](#workspaces) · [Agent Setup](#agent-integration) · [Providers](#supported-models--providers) · [Enterprise (Closed-Source)](#enterprise-edition-closed-source) · [FAQ](#faq)
+**[Download desktop app](https://github.com/ChenShuo2004/sig-dream/releases/latest)** · [Watch trailer](docs/demos/00-fast-hype-promo.mp4) · [Manual (Chinese)](docs/user-manual.md) · [Website](https://aiyouwendu.com/products/sig-dream/)
+
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
+    <img src="docs/screenshots/canvas-edit-light.jpg" alt="Editing a reference image on the canvas" width="100%" />
+  </picture>
+</a>
+
+[Examples](#examples) · [Quick start](#quick-start) · [Your first shot](#your-first-shot) · [Connect an agent](#connect-an-agent) · [Workspaces](#workspaces)
 
 </div>
 
-<br/>
+## Examples
 
-> 🌐 **Official Page & Comparison Guide**: [sig-dream — Local-First AI Infinite Canvas & Video Studio](https://aiyouwendu.com/products/sig-dream/) · [sig-dream vs ComfyUI vs InvokeAI](https://aiyouwendu.com/guides/sig-dream-vs-comfyui-vs-invokeai/) · Created & open-sourced by [Warmth Visual](https://aiyouwendu.com/).
-
-<div align="center">
-  <a href="docs/demos/00-fast-hype-promo.mp4">
-    <img src="docs/screenshots/fast-hype-promo.gif" alt="sig-dream 30s 3D Cinematic Promo" width="100%" />
-  </a>
-  <p>
-    <sub>
-      🎬 <b>30s 3D Launch Film</b> (Zero-DB setup → Infinite Canvas character consistency → 8 MCP Agents + 34+ Built-in Skills → 3 Studios) ·
-      <a href="https://github.com/ChenShuo2004/sig-dream/raw/main/docs/demos/00-fast-hype-promo.mp4"><b>Download 1080p MP4 with Sound</b></a> ·
-      <a href="docs/demos/00-fast-hype-promo.mp4"><b>Repo File</b></a>
-    </sub>
-  </p>
-</div>
-
-### 3 Built-in Studios · Real Output Previews (Click Any GIF for 1080p MP4 with Audio)
-
-| 🎬 Script Studio · Script to Film | ⚡ Replication Studio · Motion & Character | 🎭 Replacement Studio · Video & Voice Swap |
+| [Script Studio](docs/user-manual.md#script) | [Replication Studio](docs/user-manual.md#replication) | [Replacement Studio](docs/user-manual.md#replacement) |
 | --- | --- | --- |
-| [![Script Studio Demo](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4)<br/><sub>Script → 2K character/scene sheets → 16-clip Seedance 2.5 film · [1080p MP4](docs/demos/03-script-studio.mp4)</sub> | [![Replication Studio Demo](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4)<br/><sub>Action breakdown → locked hero sheet → 16:9 chase film · [1080p MP4](docs/demos/04-replication-studio.mp4)</sub> | [![Replacement Studio Demo](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4)<br/><sub>Original English video ⇄ swapped character + synced Chinese voice · [1080p MP4](docs/demos/06-replacement-studio.mp4)</sub> |
+| [![Script Studio](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4) | [![Replication Studio](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4) | [![Replacement Studio](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4) |
+| Design the cast and locations, then break the script into 16 shots. | Study a chase scene and recreate its camera moves with your own character. | Compare the speaker, voice and lip movements before and after replacement. |
 
-## Why sig-dream?
+[Provider setup](docs/demos/01-overview-and-config.mp4) · [Canvas walkthrough](docs/demos/02-infinite-canvas.mp4)
 
-- **True out-of-the-box setup**: No PostgreSQL, Redis, or account server. Ships as **native macOS / Windows / Linux desktop installers**, a **zero-install Web Portable bundle**, and a **one-command Docker Compose setup**.
-- **End-to-end creative studio + 34+ Built-in Skills**: Includes **Script, Replication, and Replacement studios**, **Canvas Agent (8 MCP clients)**, and a **Built-in Skills Center (`/skills`)** synced to `.agents/skills/` with 14 creative workflows, `anatomy` & `video-shotcraft`, plus 18 motion/3D engine skills (Remotion, Motion Canvas, Anime.js, Manim, Three.js, Blender, Godot, etc.).
-- **Local-first & private**: Projects, studio documents, local assets, and API keys stay in local IndexedDB / LocalStorage with JSON / `.zip` export/import and optional WebDAV sync. A zero-dependency local CORS proxy ([`server/proxy.mjs`](server/proxy.mjs)) handles providers that block direct browser calls.
+## Quick start
 
----
+Start with the desktop app. You can import files and arrange nodes without Node.js, a database or an API key. [Configure a provider for generation](docs/user-manual.md#configuration)
+
+| Platform | Download | Notes |
+| --- | --- | --- |
+| **macOS (Apple Silicon)** | `sig-dream-*-mac-arm64.dmg` | Drag to Applications and launch — built-in local server, CORS proxy & window-state persistence |
+| **macOS (Intel)** | `sig-dream-*-mac-x64.dmg` | Same as above |
+| **Windows (x64)** | `sig-dream-*-win-x64-setup.exe` / `.zip` | NSIS installer or portable zip archive |
+| **Linux (x64)** | `sig-dream-*-linux-x64.AppImage` / `.deb` | Standalone desktop package |
+
+[Installation and troubleshooting](docs/user-manual.md#installation)
+
+<details>
+<summary><b>Portable web bundle · Node.js 20+</b></summary>
+
+Download `sig-dream-*-web-portable.zip` from [**Releases**](https://github.com/ChenShuo2004/sig-dream/releases/latest), unzip, and run:
+
+- **macOS**: Double-click `启动-macOS.command`
+- **Windows**: Double-click `启动-Windows.bat`
+- **Linux / Terminal**: Run `./start.sh`
+
+</details>
+
+<details>
+<summary><b>Docker Compose</b></summary>
+
+```bash
+git clone https://github.com/ChenShuo2004/sig-dream.git
+cd sig-dream
+npm run access:init
+docker compose up -d
+```
+
+Open http://localhost:3000 and sign in with the password in `.env`. Keep this file private.
+
+</details>
+
+<details>
+<summary><b>Run from source · Node.js 22+ recommended</b></summary>
+
+```bash
+git clone https://github.com/ChenShuo2004/sig-dream.git
+cd sig-dream
+npm install
+npm run dev
+```
+
+</details>
+
+## Your first shot
+
+1. Drop a character image onto a new canvas and connect it to an image node that accepts references.
+2. Try “Keep the hairstyle and outfit. Show the character in profile by a bookstore shelf at dusk, with window light on the spines.” Check the framing and likeness.
+3. Connect your favorite image to an image-to-video node. Try “Slowly push in as the character pulls out a book and opens it. One continuous shot.”
+4. Download the clip and [export the editable project as a ZIP](docs/user-manual.md#backup).
+
+> Projects stay on your device by default. Remote models receive your prompts and required media. Provider charges may apply.
+
+## Connect an agent
+
+Keep sig-dream running. Open **Agent → Connect**, copy the MCP configuration for your client and refresh its tools. Once `infinite-canvas` appears, try this read-only check.
+
+> Read the current canvas. Report the project ID, total node count and counts by type. Do not edit anything or submit generation jobs.
+
+Codex · Claude · Cursor · Grok Build · OpenCode · Antigravity · Muse Code · Pi — [Connection guide](docs/agent-connections.md)
 
 ## Sponsor
 
@@ -72,92 +121,9 @@ No PostgreSQL, no login server — download the native desktop app or portable b
   </tr>
 </table>
 
----
-
-## Agent Integration
-
-Open **Agent → Connect** inside the app to copy ready-to-use MCP commands/configs for **Codex, Claude, Cursor, Grok Build, OpenCode, Antigravity, Muse Code, or Pi** (plus a generic local stdio MCP entry for other clients). See the full [Agent Connection Guide](docs/agent-connections.md) for setup details and verification.
-
-## Download & Quick Start
-
-### Option 1: Native Desktop App (Recommended · No Node.js Required)
-
-Download the installer for your OS from [**GitHub Releases (Latest)**](https://github.com/ChenShuo2004/sig-dream/releases/latest) (`SHA256SUMS.txt` included):
-
-| Platform | Download | Notes |
-| --- | --- | --- |
-| **macOS (Apple Silicon M1–M4)** | `sig-dream-*-mac-arm64.dmg` | Drag to Applications and launch — built-in local server, CORS proxy & window-state persistence |
-| **macOS (Intel)** | `sig-dream-*-mac-x64.dmg` | Same as above |
-| **Windows (x64)** | `sig-dream-*-win-x64-setup.exe` / `.zip` | NSIS installer or portable zip archive |
-| **Linux (x64)** | `sig-dream-*-linux-x64.AppImage` / `.deb` | Standalone desktop package |
-
-> [!TIP]
-> Community installers are unsigned. On first launch:
-> - **macOS**: Right-click → Open, or run `xattr -cr /Applications/sig-dream.app`
-> - **Windows**: Click **More info → Run anyway** in SmartScreen
-
-### Option 2: Web Portable Bundle (No `npm install` · Requires Node.js 20+)
-
-Download `sig-dream-*-web-portable.zip` (~3.1 MB) from [**Releases**](https://github.com/ChenShuo2004/sig-dream/releases/latest), unzip, and run:
-
-- **macOS**: Double-click `启动-macOS.command`
-- **Windows**: Double-click `启动-Windows.bat`
-- **Linux / Terminal**: Run `./start.sh`
-
-### Option 3: Docker Compose
-
-```bash
-git clone https://github.com/ChenShuo2004/sig-dream.git
-cd sig-dream
-npm run access:init
-docker compose up -d
-```
-
-Then open [http://localhost:3000](http://localhost:3000) and sign in with the password generated in `.env`. The service binds to loopback by default. Public deployment requires a TLS reverse proxy and `SIG_DREAM_SECURE_COOKIE=1`; never commit `.env`.
-
-### Option 4: Run from Source (Node.js 22+ Recommended / 20+ Compatible)
-
-```bash
-git clone https://github.com/ChenShuo2004/sig-dream.git
-cd sig-dream
-npm install
-npm run dev
-```
-
----
-
-## Promo Film & Feature Demos
-
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-overview-dark.jpg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/home-overview-light.jpg" />
-    <img src="docs/screenshots/home-overview-light.jpg" alt="sig-dream Home Overview: One local canvas from raw script to final cut" width="100%" />
-  </picture>
-  <p>
-    <sub>
-      <b>sig-dream Home Overview</b>: Jump straight into Infinite Canvas, Script / Replication / Replacement Studios, 34+ Built-in Skills Center, and Local Assets (adaptive Light & Dark themes)
-    </sub>
-  </p>
-</div>
-
-- **Modular Walkthroughs & Core UI (1080p)**: All clips below feature real end-to-end workflows and generated outputs (click any preview to open the full `1080p` MP4 with audio):
-
-| 01 · Zero-DB Setup & Multi-Provider Config | 02 · Infinite Canvas Orchestration |
-| --- | --- |
-| [![01 Overview & Config](docs/demos/01-overview-and-config.gif)](docs/demos/01-overview-and-config.mp4)<br/><sub>Configure providers, built-in CORS proxy, and WebDAV sync locally · [1080p MP4](docs/demos/01-overview-and-config.mp4)</sub> | [![02 Infinite Canvas](docs/demos/02-infinite-canvas.gif)](docs/demos/02-infinite-canvas.mp4)<br/><sub>Connect text/image/video nodes, groups, reference editing & Canvas Agent · [1080p MP4](docs/demos/02-infinite-canvas.mp4)</sub> |
-
-| 03 · Script Studio: Script → 2K Sheets → Film | 04 · Replication Studio: Motion Breakdown → Film |
-| --- | --- |
-| [![03 Script Studio](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4)<br/><sub>Extract 2K character/scene/prop sheets, build 16-clip storyboards, and render Seedance 2.5 clips · [1080p MP4](docs/demos/03-script-studio.mp4)</sub> | [![04 Replication Studio](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4)<br/><sub>Analyze camera motion, lock a new character sheet, and render 16:9 action-replicated clips · [1080p MP4](docs/demos/04-replication-studio.mp4)</sub> |
-
-| 05 · Replacement Studio: Subject Swap & Voice Clone | 06 · 34+ Built-in Creative & Animation Skills |
-| --- | --- |
-| [![05 Replacement Studio](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4)<br/><sub>Auto-detect subjects, drag-to-box pixel-accurate swap with preserved hands/lighting, and IndexTTS voice clone · [1080p MP4](docs/demos/06-replacement-studio.mp4)</sub> | ![06 Built-in Skills Center](docs/screenshots/skills-center-dark.jpg)<br/><sub>34 built-in creative workflows, anatomy/shotcraft & 18 motion/3D engines synced to `.agents/skills/` for MCP Agents</sub> |
-
----
-
 ## Workspaces
+
+[Home](docs/screenshots/home-overview-light.jpg) · [Skills](docs/screenshots/skills-center-dark.jpg) · [Comparison](https://aiyouwendu.com/guides/sig-dream-vs-comfyui-vs-invokeai/)
 
 | Workspace | Route | What it does |
 | --- | --- | --- |
@@ -241,7 +207,7 @@ For full-HD demos, private LAN deployment, or commercial licensing, reach out to
 <details>
 <summary><b>Where are my API keys and projects stored?</b></summary>
 
-Everything is stored locally in IndexedDB / LocalStorage. Nothing is sent to any tracking or third-party account server. The built-in `server/proxy.mjs` runs locally only to forward CORS-restricted API requests using your own key.
+Projects and provider settings are stored locally by default. Remote generation sends the required inputs to your provider. WebDAV backups go to the server you configure.
 
 </details>
 

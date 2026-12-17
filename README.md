@@ -1,59 +1,112 @@
 <div align="center">
 
-<img src="desktop/assets/icon.png" alt="sig-dream logo" width="84" height="84" />
+<img src="desktop/assets/icon.png" alt="sig-dream" width="88" />
 
 # sig-dream
 
-**开源、零数据库、开箱即用的本地优先 AI 无限画布与视频创作工作室**
+**本地优先的开源 AI 无限画布与视频工作室**
 
-在一张无限画布上串起 **AI 生图、多图参考改图、视频生成、34+ 内置创作与动效 Skill、8 大 MCP Canvas Agent**，内置 **剧本 / 复刻 / 替换** 三大视频创作工作流。  
-无需 PostgreSQL，无需注册登录 —— 下载独立桌面客户端或 Web 便携包，填入模型 API Key 即可在 30 秒内开始创作。
+把角色图、场景和分镜连在一张画布上。选好一张图，接着拍下一个镜头。
 
-[![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-111111?style=for-the-badge)](README.md)
-[![English](https://img.shields.io/badge/English-27272a?style=for-the-badge&logo=readme&logoColor=white)](README.en.md)
-[![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-f4f4f5?style=for-the-badge&labelColor=f4f4f5&color=18181b)](README.ja.md)
-[![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-f4f4f5?style=for-the-badge&labelColor=f4f4f5&color=18181b)](README.ko.md)
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Latest Release](https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=for-the-badge&color=111111&labelColor=e4e4e7&label=Release)](https://github.com/ChenShuo2004/sig-dream/releases/latest)
-[![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
-[![关注作者 X](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%E4%BD%9C%E8%80%85-%40ChenshuoAI-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
-[![产品介绍页](https://img.shields.io/badge/%E6%9C%89%E6%B8%A9%E5%BA%A6AI-%E4%BA%A7%E5%93%81%E9%A1%B5-111111?style=for-the-badge)](https://aiyouwendu.com/zh/products/sig-dream/)
+[![Latest Release](https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=flat-square&color=111111&labelColor=e4e4e7&label=Release)](https://github.com/ChenShuo2004/sig-dream/releases/latest)
+[![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=flat-square&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/sig-dream/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=f4f4f5&color=18181b)](LICENSE)
+[![关注作者 X](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%E4%BD%9C%E8%80%85-%40ChenshuoAI-111111?style=flat-square&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
 
-[使用手册](docs/user-manual.md) · [快速安装](#开箱即用下载与快速启动) · [宣传片与演示](#宣传片与功能演示) · [核心工作区](#核心工作区) · [Agent 接入](#agent-接入) · [支持模型](#支持的模型与渠道) · [企业版（闭源）](#企业版不开源) · [常见问题](#常见问题)
+**[下载桌面版](https://github.com/ChenShuo2004/sig-dream/releases/latest)**　·　[观看宣传片](docs/demos/00-fast-hype-promo.mp4)　·　[使用手册](docs/user-manual.md)　·　[产品官网](https://aiyouwendu.com/zh/products/sig-dream/)
+
+<a href="docs/demos/02-infinite-canvas.mp4">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/canvas-edit.png" />
+    <img src="docs/screenshots/canvas-edit-light.jpg" alt="无限画布中连接角色参考图与生成节点，编辑提示词并对比结果" width="100%" />
+  </picture>
+</a>
+
+[创作案例](#创作案例) · [快速开始](#快速开始) · [第一个镜头](#第一个镜头) · [Agent 接入](#agent-接入) · [模型与渠道](#支持的模型与渠道) · [开发](#本地开发测试与打包) · [企业版](#企业版不开源) · [常见问题](#常见问题)
 
 </div>
 
-<br/>
+## 创作案例
 
-> 🌐 **官网与对比指南**：[sig-dream — 本地优先 AI 无限画布与视频工作室](https://aiyouwendu.com/zh/products/sig-dream/) · [sig-dream vs ComfyUI vs InvokeAI 对比](https://aiyouwendu.com/zh/guides/sig-dream-vs-comfyui-vs-invokeai/) · 由 [有温度AI](https://aiyouwendu.com/zh/) 开源维护。
-
-<div align="center">
-  <a href="docs/demos/00-fast-hype-promo.mp4">
-    <img src="docs/screenshots/fast-hype-promo.gif" alt="sig-dream 30 秒 3D 爽点快节奏宣传片" width="100%" />
-  </a>
-  <p>
-    <sub>
-      🎬 <b>30 秒 3D 高燃宣传片</b>（零数据库开箱 → 无限画布锁角色 → 8 大 MCP Agent + 34+ 内置 Skill → 三大工作室实拍） ·
-      <a href="https://github.com/ChenShuo2004/sig-dream/raw/main/docs/demos/00-fast-hype-promo.mp4"><b>下载 1080p 有声高清 MP4</b></a> ·
-      <a href="docs/demos/00-fast-hype-promo.mp4"><b>仓库文件</b></a>
-    </sub>
-  </p>
-</div>
-
-### 三大工作室实拍效果直览（点击动图看 1080p 有声成片）
-
-| 🎬 剧本工作室 · 剧本直出成片 | ⚡ 复刻工作室 · 动作运镜复刻 | 🎭 替换工作室 · 人物与配音同屏对比 |
+| [从剧本开始](docs/user-manual.md#script) | [从参考片开始](docs/user-manual.md#replication) | [从已有成片开始](docs/user-manual.md#replacement) |
 | --- | --- | --- |
-| [![剧本工作室实拍](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4)<br/><sub>剧本 → 8 张 2K 设定图 → 16 段分镜与 Seedance 2.5 实拍 · [1080p MP4](docs/demos/03-script-studio.mp4)</sub> | [![复刻工作室实拍](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4)<br/><sub>原片动作拆解 → 锁定三视图主角 → 16:9 追逐成片 · [1080p MP4](docs/demos/04-replication-studio.mp4)</sub> | [![替换工作室实拍对比](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4)<br/><sub>原片英文视频 ⇄ 替换后「女主二」中文口播同屏对比 · [1080p MP4](docs/demos/06-replacement-studio.mp4)</sub> |
+| [![剧本工作室](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4) | [![复刻工作室](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4) | [![替换工作室](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4) |
+| **剧本工作室** · 先做角色和场景设定，再把剧本拆成 16 段分镜。 | **复刻工作室** · 拆解追逐戏的动作和运镜，换用自己的角色逐段生成。 | **替换工作室** · 对照原片和新版口播，查看人物、配音与口型的变化。 |
 
-## 核心亮点
+点击动图查看 MP4。也可以看 [模型配置演示](docs/demos/01-overview-and-config.mp4) 或 [无限画布演示](docs/demos/02-infinite-canvas.mp4)。
 
-- **真正开箱即用，零数据库运维**：不依赖 PostgreSQL、Redis 或账号后端。提供 **macOS / Windows / Linux 原生桌面安装包**、**免 `npm install` Web 便携包** 与 **Docker 一键启动**，打开填入 API Key 即可出图出片。
-- **从灵感到成片的一体化工作台 + 34+ 内置创作与动效 Skill**：内置 **剧本 / 复刻 / 替换三大工作室** 与 **内置技能中心 (`/skills`)**，预置 14 个视频与内容创作工作流、`anatomy` 人体解剖与 `video-shotcraft` 电影分镜工艺，以及 Remotion、Motion Canvas、Motion、Ola、Anime.js、Manim、Shifty、Two.js、Lottie Web、TweenJS、LUME、gifenc、Konva、Blender、Three.js、Godot、Babylon.js、Proton 共 18 大视频/动效/3D 引擎 Skill，同步落盘 `.agents/skills/` 供 MCP Agent 直接调用。
-- **100% 本地优先与隐私可控**：所有画布工程、工作室文档、本地资产与 API Key 均保存在本机 IndexedDB / LocalStorage，支持一键导出/导入 JSON 与 `.zip` 项目包，可选配置 WebDAV 跨设备同步；内置零依赖本地 CORS 代理 [`server/proxy.mjs`](server/proxy.mjs)，不经过任何第三方账号服务器。
+## 快速开始
 
----
+**第一次使用，推荐[下载桌面版](https://github.com/ChenShuo2004/sig-dream/releases/latest)。** 无需单独安装 Node.js 或数据库。导入素材、整理画布无需 API Key，生成图片或视频时再[配置模型渠道](docs/user-manual.md#configuration)。
+
+| 平台 | 推荐下载文件 | 说明 |
+| --- | --- | --- |
+| **macOS（Apple Silicon）** | `sig-dream-*-mac-arm64.dmg` | 拖入「应用程序」打开即用；内置本地服务、CORS 代理与窗口状态记忆 |
+| **macOS（Intel 芯片）** | `sig-dream-*-mac-x64.dmg` | 同上 |
+| **Windows（x64）** | `sig-dream-*-win-x64-setup.exe` / `.zip` | 标准安装向导版（支持自定义目录）或解压即用绿色包 |
+| **Linux（x64）** | `sig-dream-*-linux-x64.AppImage` / `.deb` | 赋予可执行权限直接运行，或使用 `apt` 安装 |
+
+安装包和校验文件以当次发布为准。遇到系统安全提示时，先核对下载来源与校验值，再查看[安装说明](docs/user-manual.md#installation)。
+
+<details>
+<summary><b>Web 便携包 · Node.js 20+</b></summary>
+
+在 [**Releases**](https://github.com/ChenShuo2004/sig-dream/releases/latest) 下载 `sig-dream-*-web-portable.zip`，解压后直接双击启动：
+
+- **macOS**：双击 `启动-macOS.command`
+- **Windows**：双击 `启动-Windows.bat`
+- **Linux / 终端**：运行 `./start.sh`
+
+本地服务将自动启动并在默认浏览器打开（默认 `http://localhost:3000`，端口占用时自动顺延）。
+
+</details>
+
+<details>
+<summary><b>Docker Compose 部署</b></summary>
+
+```bash
+git clone https://github.com/ChenShuo2004/sig-dream.git
+cd sig-dream
+npm run access:init
+docker compose up -d
+```
+
+启动后访问 [http://localhost:3000](http://localhost:3000)（容器内置 `/healthz` 健康检查），使用 `.env` 中生成的密码登录。默认只绑定本机。公网部署前必须配置 TLS 反向代理并设置 `SIG_DREAM_SECURE_COOKIE=1`；勿提交 `.env`。
+
+</details>
+
+<details>
+<summary><b>从源码运行 · 推荐 Node.js 22+</b></summary>
+
+```bash
+git clone https://github.com/ChenShuo2004/sig-dream.git
+cd sig-dream
+npm install
+npm run dev
+```
+
+</details>
+
+## 第一个镜头
+
+用一张角色图试拍一段书店场景。每一步都可以保留多个版本，选好后再连接下一个节点。
+
+1. **导入角色。** 新建无限画布，拖入一张角色图，连接到支持参考图的图片生成节点。
+2. **确定画面。** 输入「保留角色的发型和衣着。傍晚的书店里，角色侧身站在书架前，窗光落在书脊上。」生成后检查人物和构图。
+3. **让画面动起来。** 把选中的图片接到视频生成节点，选择支持图片参考的模型。输入「镜头缓慢推近，角色抽出一本书，低头翻开。保持单一连续镜头。」
+4. **保存成果。** 下载满意的视频，再[导出项目 ZIP](docs/user-manual.md#backup)，保留可继续编辑的画布。
+
+> 工程默认保存在本机。调用远程模型时，提示词和所需素材会发送给所选服务商，可能产生费用。只想熟悉界面时，可以先用本地图片和文本节点练习连线。
+
+## Agent 接入
+
+保持 sig-dream 运行，打开 **Agent → 连接**，选择客户端并复制 MCP 配置。刷新客户端后，确认能看到 `infinite-canvas` 工具，再用这条指令检查连接。
+
+> 只读取当前画布，告诉我项目 ID、节点总数和各类型节点数量。不要修改画布，也不要提交生成任务。
+
+面板提供 Codex、Claude、Cursor、Grok Build、OpenCode、Antigravity、Muse Code 和 Pi 的配置。客户端版本和连接方式会影响可用功能，详见 [本机 stdio 与远程 HTTP 接入指南](docs/agent-connections.md)。
 
 ## 赞助商
 
@@ -72,98 +125,10 @@
   </tr>
 </table>
 
----
-
-## Agent 接入
-
-在 Agent → 连接 中选择 Codex、Claude、Cursor、Grok Build、OpenCode、Antigravity、Muse Code 或 Pi，复制对应的 MCP 命令或配置。其他支持本地 MCP stdio 的客户端可使用通用入口。版本差异、操作步骤与验证方法见 [Agent 接入指南](docs/agent-connections.md)。
-
-## 开箱即用下载与快速启动
-
-首次使用建议阅读 [中文使用手册](docs/user-manual.md)：包含模型配置、三大工作室操作、画布快捷键、Agent 接入、工程备份与故障排查。
-
-### 方式一：独立桌面客户端（推荐 · 无需安装 Node.js）
-
-前往 [**GitHub Releases 最新版本**](https://github.com/ChenShuo2004/sig-dream/releases/latest) 下载对应系统安装包（附 `SHA256SUMS.txt` 完整性校验）：
-
-| 平台 | 推荐下载文件 | 说明 |
-| --- | --- | --- |
-| **macOS（Apple Silicon M1–M4）** | `sig-dream-*-mac-arm64.dmg` | 拖入「应用程序」打开即用；内置本地服务、CORS 代理与窗口状态记忆 |
-| **macOS（Intel 芯片）** | `sig-dream-*-mac-x64.dmg` | 同上 |
-| **Windows（x64）** | `sig-dream-*-win-x64-setup.exe` / `.zip` | 标准安装向导版（支持自定义目录）或解压即用绿色包 |
-| **Linux（x64）** | `sig-dream-*-linux-x64.AppImage` / `.deb` | 赋予可执行权限直接运行，或使用 `apt` 安装 |
-
-> [!TIP]
-> 开源社区版安装包暂未配置付费商业代码签名证书，首次打开如遇系统安全提示：
-> - **macOS**：右键应用图标选择「打开」，或在终端运行：`xattr -cr /Applications/sig-dream.app`
-> - **Windows**：在 SmartScreen 弹窗中点击「更多信息」→「仍要运行」
-
-### 方式二：Web 便携包（免 `npm install` · 仅需 Node.js 20+）
-
-在 [**Releases**](https://github.com/ChenShuo2004/sig-dream/releases/latest) 下载 `sig-dream-*-web-portable.zip`（约 3.1 MB），解压后直接双击启动：
-
-- **macOS**：双击 `启动-macOS.command`
-- **Windows**：双击 `启动-Windows.bat`
-- **Linux / 终端**：运行 `./start.sh`
-
-本地服务将自动启动并在默认浏览器打开（默认 `http://localhost:3000`，端口占用时自动顺延）。
-
-### 方式三：Docker Compose 一键部署
-
-```bash
-git clone https://github.com/ChenShuo2004/sig-dream.git
-cd sig-dream
-npm run access:init
-docker compose up -d
-```
-
-启动后访问 [http://localhost:3000](http://localhost:3000)（容器内置 `/healthz` 健康检查），使用 `.env` 中生成的密码登录。默认只绑定本机。公网部署前必须配置 TLS 反向代理并设置 `SIG_DREAM_SECURE_COOKIE=1`；勿提交 `.env`。
-
-### 方式四：源码运行（Node.js 22+ 推荐 / 20+ 兼容）
-
-仓库已内置 `.npmrc`，克隆后即可直接启动：
-
-```bash
-git clone https://github.com/ChenShuo2004/sig-dream.git
-cd sig-dream
-npm install
-npm run dev
-```
-
----
-
-## 宣传片与功能演示
-
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-overview-dark.jpg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/home-overview-light.jpg" />
-    <img src="docs/screenshots/home-overview-light.jpg" alt="sig-dream 首页总览：把剧本、画布与成片放在同一张桌面" width="100%" />
-  </picture>
-  <p>
-    <sub>
-      <b>sig-dream 首页总览</b>：一键直达无限画布、剧本 / 复刻 / 替换三大创作工作室、34+ 内置创作与动效 Skill 中心与本地资产库（支持浅色 / 深色双主题）
-    </sub>
-  </p>
-</div>
-
-- **分模块实机演示与核心界面（1080p）**：以下演示均基于真实工作流与成片实测渲染（点击动图可查看 `1080p` 有声高清 MP4）：
-
-| 01 · 零数据库启动与多渠道接入 | 02 · 无限画布多模态节点编排 |
-| --- | --- |
-| [![01 零数据库启动与多渠道接入](docs/demos/01-overview-and-config.gif)](docs/demos/01-overview-and-config.mp4)<br/><sub>无需登录注册，一键配置多模型渠道、本地代理与 WebDAV 同步 · [1080p MP4](docs/demos/01-overview-and-config.mp4)</sub> | [![02 无限画布多模态节点编排](docs/demos/02-infinite-canvas.gif)](docs/demos/02-infinite-canvas.mp4)<br/><sub>自由连线文本/图片/视频节点、分组管理、参考改图与本地 Agent 协同 · [1080p MP4](docs/demos/02-infinite-canvas.mp4)</sub> |
-
-| 03 · 剧本工作室：剧本 → 2K 设定图 → 分镜成片 | 04 · 复刻工作室：动作拆解 → 角色替换 → 实拍成片 |
-| --- | --- |
-| [![03 剧本工作室](docs/demos/03-script-studio.gif)](docs/demos/03-script-studio.mp4)<br/><sub>导入剧本自动提取角色/场景/道具 2K 设定图，16 段分镜一键生成 Seedance 2.5 实拍成片 · [1080p MP4](docs/demos/03-script-studio.mp4)</sub> | [![04 复刻工作室](docs/demos/04-replication-studio.gif)](docs/demos/04-replication-studio.mp4)<br/><sub>拆解动作参考与运镜节奏，锁定三视图主角生成 16:9 电影级高速追逐复刻成片 · [1080p MP4](docs/demos/04-replication-studio.mp4)</sub> |
-
-| 05 · 替换工作室：人物框选替换与声音克隆 | 06 · 34+ 内置创作与动效 Skill 中心 |
-| --- | --- |
-| [![05 替换工作室](docs/demos/06-replacement-studio.gif)](docs/demos/06-replacement-studio.mp4)<br/><sub>自动识别原片人物，拖拽角色卡像素级替换并保持手部/遮挡/光影一致，支持 IndexTTS 声音克隆 · [1080p MP4](docs/demos/06-replacement-studio.mp4)</sub> | ![06 34+ 内置创作与动效 Skill 中心](docs/screenshots/skills-center-dark.jpg)<br/><sub>内置 14 个创作工作流 + 解剖/分镜工艺 + Remotion/Motion Canvas/Manim/Three.js/Blender 等 18 大引擎 Skill，同步赋能 MCP Agent</sub> |
-
----
 
 ## 核心工作区
+
+[首页总览](docs/screenshots/home-overview-light.jpg) · [技能中心截图](docs/screenshots/skills-center-dark.jpg) · [与 ComfyUI、InvokeAI 的对比指南](https://aiyouwendu.com/zh/guides/sig-dream-vs-comfyui-vs-invokeai/)
 
 | 工作区 | 路由 | 适用场景与核心能力 |
 | --- | --- | --- |
@@ -172,7 +137,7 @@ npm run dev
 | **复刻工作室** | `/studio/replication` | 导入参考视频自动拆解镜头与提示词脚本，逐段复刻生成，支持按修改意见对单段重新生成。 |
 | **替换工作室** | `/studio/replacement` | 支持「视频人物与声音替换」与「仅声音克隆」双模式，跨多模型渠道完成主体替换与成片合成。 |
 | **生图 / 视频工作台** | `/image` · `/video` | 独立三栏快速生图与首尾帧 / 多参考视频创作台，刷新页面自动续查远端任务，支持视频首帧/尾帧/当前帧截取。 |
-| **内置技能中心** | `/skills` | 内置 34 个创作与动效 Skill（含 14 个创作工作流、`anatomy` / `video-shotcraft` 与 18 大视频/动效/3D 引擎），支持分类检索、一键复制指令并同步 `.agents/skills/` 供 MCP Agent 调用。 |
+| **内置技能中心** | `/skills` | 涵盖分镜、动效与 3D 创作，支持分类检索、一键复制指令并同步 `.agents/skills/` 供 MCP Agent 调用。 |
 | **本地资产库** | `/assets` | 在本机浏览器集中管理常用角色图、场景图、视频与角色设定，支持打包导出与跨画布复用。 |
 
 ---
@@ -249,7 +214,7 @@ npm run version:sync -- 0.3.4
 ```text
 sig-dream/
 ├── src/                      # React 19 + TypeScript + Vite 7 前端（首页、无限画布、三大工作室、34+ 内置技能中心、资产库）
-├── .agents/skills/           # 34 个内置创作与动效 Skill（同步打包至桌面端、Web 便携包与 Docker 镜像）
+├── .agents/skills/           # 内置创作与动效 Skill（同步打包至桌面端、Web 便携包与 Docker 镜像）
 ├── public/                   # 静态资源与品牌图标
 ├── packages/canvas-agent/    # 本地 MCP / Canvas Agent 桥接与协同运行时
 ├── server/
@@ -282,19 +247,19 @@ sig-dream/
 <details>
 <summary><b>1. 我的 API Key 和画布数据存在哪里？安全吗？</b></summary>
 
-所有画布节点、工作室项目、本地资产和 API Key 全部保存在你本机的 IndexedDB / LocalStorage 中，不会上传到任何第三方统计或账号服务器。内置的 `server/proxy.mjs` 只在你本机运行，仅用于在调用存在跨域限制的模型接口时转发请求，不做落盘存储。
+画布工程、素材和渠道配置默认保存在本机。调用远程模型时，请求会发送到配置的服务商。启用 WebDAV 后，备份会写入指定服务器。请妥善保管密钥，分享工程前检查其中的素材和配置。
 
 </details>
 
 <details>
 <summary><b>2. 桌面版重启后，我保存在里面的画布、窗口尺寸和 API Key 会丢吗？</b></summary>
 
-不会。桌面版默认固定绑定本机回环地址 `http://127.0.0.1:28430`，保证每次启动的存储源一致，同时自动记忆窗口位置与大小。若 `28430` 端口被其他进程占用，客户端启动时会主动弹窗提示端口顺延情况（释放原端口重启即可找回原端口下的本地数据）。建议重要工程定期通过 JSON / `.zip` 导出或 WebDAV 做额外备份。
+正常重启通常会保留数据。浏览器存储按访问地址和端口隔离，端口变化可能导致旧工程暂时不可见。先检查原来的访问地址，再按[备份与迁移指南](docs/user-manual.md#backup)恢复工程。
 
 </details>
 
 <details>
-<summary><b>3. 内置的 34 个创作与动效 Skill 存在哪里？MCP Agent 怎么调用？</b></summary>
+<summary><b>3. 内置的 创作与动效 Skill 存在哪里？MCP Agent 怎么调用？</b></summary>
 
 所有内置 Skill 均已同步落盘在仓库 `.agents/skills/<skill-name>/SKILL.md` 并内置于应用 `/skills` 技能中心。你既可以在页面里一键复制触发词或完整 `SKILL.md` 指令，也可以在 **Agent → 连接** 接入 Codex / Claude / Cursor / Antigravity 等 MCP 客户端后直接按 `$skill-name` 调用。
 
