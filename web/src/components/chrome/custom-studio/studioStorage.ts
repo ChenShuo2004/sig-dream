@@ -82,3 +82,45 @@ export function restoreDraft(key: string, src: CanvasDocument) {
   }
   return { ...draft, ...stored };
 }
+
+export type StudioSnapshot = {
+  id: string;
+  name: string;
+  time: number;
+  note?: string;
+  draft: Custom;
+};
+
+export function snapshotStorageKey(draftKey: string): string {
+  return `${draftKey}.snapshots`;
+}
+
+export function readSnapshots(draftKey: string): StudioSnapshot[] {
+  const rows = readStudioJson<StudioSnapshot[]>(snapshotStorageKey(draftKey));
+  return Array.isArray(rows) ? rows.filter(r => r && typeof r.id === "string" && r.draft) : [];
+}
+
+export function saveSnapshot(
+  draftKey: string,
+  name: string,
+  draft: Custom,
+  note?: string,
+): { ok: boolean; list: StudioSnapshot[] } {
+  const existing = readSnapshots(draftKey);
+  const entry: StudioSnapshot = {
+    id: crypto.randomUUID(),
+    name: name.trim() || `修订快照 v${existing.length + 1}`,
+    time: Date.now(),
+    note: note?.trim() || undefined,
+    draft: structuredClone(draft),
+  };
+  const list = [entry, ...existing].slice(0, 12);
+  const ok = writeStudioJson(snapshotStorageKey(draftKey), list);
+  return { ok, list: ok ? list : existing };
+}
+
+export function deleteSnapshot(draftKey: string, id: string): StudioSnapshot[] {
+  const list = readSnapshots(draftKey).filter(s => s.id !== id);
+  writeStudioJson(snapshotStorageKey(draftKey), list);
+  return list;
+}

@@ -1,6 +1,7 @@
 import { ShotCheck, ShotDiff } from "./ShotCheck";
 import { ReplacementChanges } from "./ReplacementChanges";
 import { MissingAssets } from "./RecastPanel";
+import { ImpactMatrixCard, RevisionSnapshotsCard } from "./CoordinationPanel";
 import { StudioButton } from "./StudioControls";
 import type { CustomStudioController } from "./useCustomStudio";
 
@@ -32,6 +33,8 @@ export function PreviewDeliveryStep({
 
   return (
     <>
+      <ImpactMatrixCard studio={studio} />
+      <RevisionSnapshotsCard studio={studio} />
       <div className="mc-info">
         <h4>体检报告 · {shots.length} 镜</h4>
         <p>{issues.length} 项需修复 · {Object.values(reports).reduce((sum, r) => sum + r.warnings.length, 0)} 项需复核</p>

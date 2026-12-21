@@ -1,4 +1,5 @@
 import { libVideoFormat, libVideoProblem } from "./studio-channel.ts";
+import { roleTraitResidues } from "./studio-coordination.ts";
 import type { Custom } from "./master-custom.ts";
 import { hasTextMatch } from "./master-studio.ts";
 import { bindings, catalog, referenceName, roleName, selectedArt, usableImage, type Item } from "./studio-library.ts";
@@ -93,14 +94,14 @@ export function inspectShot(params: {
       return !x || (x.art ?? (x.original && d.images[x.original.id]) ?? x.original)?.id !== x.original?.id;
     })) errors.push(label + " 关联素材已变，请先重绘或指定使用图");
     if (item?.kind === "分镜图" && !item.art && !item.parts?.length) {
-      const hasReplacedRole = ids.some(refId => {
+      const hasReplacedSubject = ids.some(refId => {
         const refItem = items.find(x => x.id === refId);
-        if (!refItem || (refItem.kind !== "角色" && refItem.kind !== "造型")) return false;
+        if (!refItem || !["角色", "造型", "场景"].includes(refItem.kind)) return false;
         const current = selectedArt(refItem, d.images);
         return !refItem.original || (current && current.id !== refItem.original.id) || !oldIds.includes(refId);
       });
-      if (hasReplacedRole) {
-        warnings.push(label + " 仍为原母版分镜图且未识别元素，换人后可能保留旧人物样貌，建议先识别元素并重绘分镜图");
+      if (hasReplacedSubject) {
+        warnings.push(label + " 仍为原母版分镜图且未识别元素，换人或换场景后可能保留旧画面，建议先识别元素并重绘分镜图");
       }
     }
   });
@@ -125,13 +126,24 @@ export function inspectShot(params: {
   }
   for (const [from, target] of Object.entries(d.renames?.[id] ?? {})) {
     const dest = items.find(i => i.id === target);
-    residue(from, d.roles[target] || roleName(dest?.name ?? ""), dest?.kind === "造型" ? "原造型" : "原人名");
+    const destName = d.roles[target] || roleName(dest?.name ?? "");
+    residue(from, destName, dest?.kind === "造型" ? "原造型" : dest?.kind === "场景" ? "原场景" : "原人名");
+    if (dest?.kind === "角色") {
+      warnings.push(...roleTraitResidues(after.prompt, from, destName, dest.note));
+    }
   }
   for (const item of [...original, ...items.filter(i => !original.some(x => x.id === i.id))]) {
     if (item.kind !== "角色") continue;
     const used = (list: string[], all: Item[]) => list.some(k => k === item.id || all.find(x => x.id === k)?.owner === item.id);
     const removed = d.items?.[item.id]?.hidden || (used(oldIds, original) && !used(ids, items));
     if (removed || d.roles[item.id]?.trim()) residue(roleName(item.name), removed ? "" : d.roles[item.id], "原人名");
+    if (!removed && used(ids, items)) {
+      const nextName = d.roles[item.id]?.trim() || roleName(item.name);
+      const liveItem = items.find(x => x.id === item.id);
+      if (liveItem && (nextName !== roleName(item.name) || (liveItem.art && liveItem.art.id !== item.original?.id))) {
+        warnings.push(...roleTraitResidues(after.prompt, roleName(item.name), nextName, liveItem.note));
+      }
+    }
   }
   if (before.prompt === after.prompt && /[@＠]\s*(?:图|image)/i.test(after.prompt) &&
       oldIds.some((key, j) => ids[j] !== key)) warnings.push("参考顺序有改动，提示词未变，请核对图号对应的素材");

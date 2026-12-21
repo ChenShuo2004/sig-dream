@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Slider } from "open-design-ui/slider";
 import { roleName } from "@shared/master-custom";
 import { MissingAssets, RecastPanel } from "./RecastPanel";
+import { SceneReplacePanel } from "./SceneReplacePanel";
 import { kinds, type Item, type Kind } from "@shared/studio-library";
 import { useAppStore } from "../../../store/useAppStore";
 import { GalaRolePanel } from "./GalaRolePanel";
@@ -96,6 +97,7 @@ function AssetItemEditor({
         <small>{uses.length} 段视频直接引用</small>
       </h4>
       {item.kind === "角色" && <RecastPanel item={item} studio={studio} />}
+      {item.kind === "场景" && <SceneReplacePanel item={item} studio={studio} />}
       <div className="st-photos">
         {slots.map(([field, label, asset]) => (
           <div key={field}>
@@ -254,6 +256,14 @@ function AssetItemEditor({
           <StudioButton onClick={() => add("造型", item.id)}>
             ＋ 新增造型
           </StudioButton>
+          {out && (
+            <StudioButton
+              disabled={busy}
+              onClick={() => void attempt(() => studio.splitDualLook(item))}
+            >
+              本地拆出上/下排单造型（0积分）
+            </StudioButton>
+          )}
         </div>
       )}
       {item.kind === "造型" && (

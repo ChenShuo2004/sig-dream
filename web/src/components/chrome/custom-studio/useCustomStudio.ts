@@ -8,6 +8,7 @@ import {
 } from "@shared/master-custom";
 import { suggestRefs } from "@shared/master-hub";
 import { libVideoFormat } from "@shared/studio-channel";
+import { impactSummary, splitDualLookItems } from "@shared/studio-coordination";
 import { mediaHealthKey } from "@shared/media-refs";
 import { inspectShot, type ShotReport } from "@shared/studio-preflight";
 import { lockedVersion, videoState } from "@shared/studio-queue";
@@ -46,14 +47,18 @@ import {
 } from "./studioHelpers";
 import {
   clipAnalysisKey,
+  deleteSnapshot,
   draftStorageKey,
+  readSnapshots,
   readStudioJson,
   readStudioString,
   restoreDraft,
+  saveSnapshot,
   STUDIO_LAYOUT_KEY,
   taskStorageKey,
   writeStudioJson,
   writeStudioString,
+  type StudioSnapshot,
 } from "./studioStorage";
 
 export function useCustomStudio({
@@ -109,6 +114,57 @@ export function useCustomStudio({
   const [studies, setStudies] = useState<Record<string, Study>>({});
   const [candidate, markCandidate] = useState(session?.candidate ?? "");
   const [suggestAction, setSuggestAction] = useState(ticket?.action ?? session?.suggestAction);
+  const [snapshots, setSnapshots] = useState<StudioSnapshot[]>(() => readSnapshots(key));
+
+  useEffect(() => {
+    setSnapshots(readSnapshots(key));
+  }, [key]);
+
+  function createSnapshot(label?: string) {
+    const res = saveSnapshot(key, label ?? "", d);
+    setSnapshots(res.list);
+    say(res.ok ? "已保存修订快照" : "本机存储空间不足，快照未保存");
+  }
+
+  function restoreSnapshot(id: string) {
+    const hit = snapshots.find((s) => s.id === id);
+    if (!hit) return;
+    set(structuredClone(hit.draft));
+    say("已恢复修订快照 · " + hit.name);
+  }
+
+  function removeSnapshot(id: string) {
+    setSnapshots(deleteSnapshot(key, id));
+  }
+
+  async function splitDualLook(role: Item) {
+    const source = art(role);
+    if (!source) throw Error("请先确认该角色的双造型使用图");
+    const response = await fetch(img(source));
+    if (!response.ok) throw Error("无法读取角色图片");
+    const bitmap = await createImageBitmap(await response.blob());
+    const half = Math.floor(bitmap.height / 2);
+    if (half < 64) throw Error("图片高度不足，无法拆分为上下两排");
+    const slice = async (y: number, h: number, suffix: string) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw Error("浏览器不支持本地裁图");
+      ctx.drawImage(bitmap, 0, y, bitmap.width, h, 0, 0, bitmap.width, h);
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob((b) => (b ? resolve(b) : reject(Error("导出裁图失败"))), "image/png"),
+      );
+      const file = new File([blob], `${name(role)}-${suffix}.png`, { type: "image/png" });
+      return useAppStore.getState().uploadAsset(project, file);
+    };
+    const topAsset = await slice(0, half, "上排办公装");
+    const bottomAsset = await slice(half, bitmap.height - half, "下排礼服");
+    bitmap.close();
+    const res = splitDualLookItems(role, topAsset, bottomAsset, items, d);
+    patch(res.patch);
+    say(`已本地零积分拆出「${res.work.name}」与「${res.formal.name}」，单服装镜可直接选用防串衣`);
+  }
 
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -584,6 +640,20 @@ export function useCustomStudio({
   const queueable = shots.filter(n => !approved(n) && !production.history.some(v =>
     v.action === "video" && v.ids[0] === n.id && lockedVersion(v)) && status(n) !== "待审核");
   const todoShots = affected.filter(n => queueable.includes(n));
+  const impact = useMemo(
+    () =>
+      plan
+        ? impactSummary({
+            src,
+            d,
+            items,
+            shots,
+            affectedSet: plan.affected,
+            isApproved: (n) => !!approved(n),
+          })
+        : null,
+    [plan, src, d, items, shots, approved],
+  );
 
   function applySuggestion() {
     if (!suggest) return;
@@ -970,6 +1040,12 @@ export function useCustomStudio({
     uploadImage,
     blocked,
     production,
+    impact,
+    snapshots,
+    createSnapshot,
+    restoreSnapshot,
+    removeSnapshot,
+    splitDualLook,
   };
 }
 
