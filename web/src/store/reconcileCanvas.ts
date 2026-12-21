@@ -1,0 +1,65 @@
+import type { CanvasDocument } from '@shared/types';
+
+// Local snapshots are immutable copies carrying the last server revision.
+// Keep the matching original without retaining evicted canvases.
+const originals = new WeakMap<CanvasDocument, CanvasDocument>();
+
+export function rememberCanvasBase(previous: CanvasDocument | undefined, current: CanvasDocument) {
+  if (!current.revision || originals.has(current)) return;
+  const base = previous?.revision === current.revision ? originals.get(previous) ?? previous : current;
+  originals.set(current, base);
+}
+
+function equal(a: unknown, b: unknown) {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
+// Replay only locally changed fields. A prompt edit, for example, must not
+// restore a previous take or remove output assets written by a job.
+function mergeFields<T extends object>(base: T, local: T, remote: T): T {
+  const merged = { ...remote };
+  for (const key of new Set([...Object.keys(base), ...Object.keys(local)] as (keyof T)[])) {
+    if (equal(base[key], local[key])) continue;
+    if (Object.hasOwn(local, key)) merged[key] = local[key];
+    else delete merged[key];
+  }
+  return merged;
+}
+
+function mergeItems<T extends { id: string }>(
+  base: T[], local: T[], remote: T[], merge: (before: T, edit: T, latest: T) => T,
+) {
+  const before = new Map(base.map(item => [item.id, item]));
+  const latest = new Map(remote.map(item => [item.id, item]));
+  const result: T[] = [];
+  for (const item of local) {
+    const original = before.get(item.id);
+    const server = latest.get(item.id);
+    latest.delete(item.id);
+    if (original && server) result.push(merge(original, item, server));
+    else if (!original || !equal(original, item)) result.push(item);
+  }
+  for (const item of latest.values()) {
+    if (!before.has(item.id)) result.push(item);
+  }
+  return result;
+}
+
+export function reconcileCanvas(local: CanvasDocument, remote: CanvasDocument, base = originals.get(local)) {
+  if (!base) throw new Error('Missing original canvas for revision conflict');
+  const nodes = mergeItems(base.nodes, local.nodes, remote.nodes, (before, edit, latest) => ({
+    ...mergeFields(before, edit, latest),
+    data: mergeFields(before.data, edit.data, latest.data),
+  }));
+  const ids = new Set(nodes.map(node => node.id));
+  const edges = mergeItems(base.edges, local.edges, remote.edges, mergeFields)
+    .filter(edge => ids.has(edge.source) && ids.has(edge.target));
+  const merged = {
+    ...remote, nodes, edges,
+    name: local.name === base.name ? remote.name : local.name,
+    viewport: equal(local.viewport, base.viewport) ? remote.viewport : local.viewport,
+    consistencyLock: equal(local.consistencyLock, base.consistencyLock) ? remote.consistencyLock : local.consistencyLock,
+  };
+  originals.set(merged, remote);
+  return merged;
+}

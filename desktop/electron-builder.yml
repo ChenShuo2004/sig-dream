@@ -1,71 +1,136 @@
-appId: com.chenshuo.sigdream
+# Channel-specific appId, protocols, fileAssociations and shortcuts.
+extends: file:scripts/channel.cjs
 productName: sig-dream
-copyright: Copyright © 2026 ChenShuo2004 and sig-dream contributors
+copyright: Copyright © Chen Shuo & OpenTV Contributors
+artifactName: sig-dream-${version}-${os}-${arch}.${ext}
+
+publish:
+  provider: generic
+  url: https://releases.open-design.ai/opentv/desktop/stable/
+  channel: latest
+  # Download changed blocks using individual byte ranges on R2.
+  useMultipleRangeRequest: false
 
 directories:
   output: release
-  buildResources: assets
+  buildResources: build
 
 files:
-  - electron/**/*
-  - assets/**/*
-  - package.json
+  - dist/**/*
   - "!**/*.map"
+  - package.json
+
+beforePack: scripts/check-media.cjs
+afterPack: scripts/smoke-sidecar.cjs
 
 extraResources:
-  - from: ../src/styles/LICENSE.shadcn.md
-    to: licenses/LICENSE.shadcn.md
-  - from: ../LICENSE.upstream-infinite-canvas
-    to: licenses/LICENSE.upstream-infinite-canvas
-  - from: ../release/canvas-agent.tgz
-    to: app-runtime/canvas-agent.tgz
-  - from: ../dist
-    to: app-runtime/dist
-  - from: ../server
-    to: app-runtime/server
-  - from: ../.agents/skills
-    to: app-runtime/.agents/skills
+  - from: .media
+    to: app-server/media
+  # electron-builder excludes nested node_modules from the general copy.
+  - from: .stage/node_modules
+    to: app-server/node_modules
+  - from: .stage
+    filter:
+      - "**/*"
+      - "!THIRD_PARTY_LICENSES"
+      - "!**/*.map"
+    to: app-server
+  - from: ../skills
+    to: app-server/skills
+  - from: ../scripts/local-h3
+    to: app-server/scripts/local-h3
+    filter: [doctor-h3.mjs, fl2va.json, weights.mjs]
+  - from: ../web/dist
+    to: app-server/web/dist
+    filter: ["**/*", "!og-image*.png", "!robots.txt", "!sitemap.xml", "!**/*.map"]
+  - from: ../examples
+    to: app-server/examples
+    filter:
+      - short-drama-neon-rain/thumb-1.webp
+      - short-drama-neon-rain/final.mp4
+      - comic-drama-cyber-changan/thumb-1.webp
+      - comic-drama-cyber-changan/final.mp4
+  - from: ../LICENSE
+    to: app-server/LICENSE
+  - from: ../NOTICE
+    to: app-server/NOTICE
+  - from: .stage/THIRD_PARTY_LICENSES
+    to: app-server/THIRD_PARTY_LICENSES
 
 asar: true
+electronLanguages: &uiLanguages [en, zh_CN, ja, ko]
+
+mac:
+  # Qualify English for the resource matcher on all targets. Bare en also
+  # keeps en_GB.lproj and en-GB.pak. en-US still matches macOS en.lproj.
+  electronLanguages: &resourceLanguages [en-US, zh_CN, ja, ko]
+  # ShipIt relaunches from the installed path. Keep its executable identity
+  # independent of the display name and the DMG's OpenDesign TV.app filename.
+  extendInfo:
+    CFBundleExecutable: OpenTV
+    CFBundleLocalizations: *uiLanguages
+  icon: build/icon.icns
+  category: public.app-category.video
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  binaries:
+    - Contents/Resources/app-server/media/ffmpeg
+    - Contents/Resources/app-server/media/ffprobe
+    - Contents/Resources/app-server/connector/vela
+    - Contents/Resources/app-server/h3/h3
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+    - target: zip
+
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
 
 win:
-  icon: assets/icon.png
-  signAndEditExecutable: false
+  electronLanguages: *resourceLanguages
+  verifyUpdateCodeSignature: true
+  signtoolOptions:
+    # The custom Certum hook has no local PFX from which to infer the signer CN.
+    publisherName:
+      - 上海智启心源人工智能科技有限公司
+  # Preserve the installed executable, NSIS directory and managed MCP command from 0.1.0.
+  executableName: OpenTV
+  icon: build/icon.png
   target:
     - target: nsis
       arch:
         - x64
-    - target: zip
+    - target: portable
       arch:
         - x64
-  artifactName: sig-dream-${version}-win-${arch}.${ext}
+
+portable:
+  artifactName: sig-dream-${version}-${os}-${arch}-portable.${ext}
 
 nsis:
-  oneClick: false
+  differentialPackage: store-asar
+  include: build/installer.nsh
+  artifactName: sig-dream-${version}-${os}-${arch}-setup.${ext}
   perMachine: false
+  oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
-  shortcutName: ${productName}
-  artifactName: sig-dream-${version}-win-${arch}-setup.${ext}
-
-mac:
-  icon: assets/icon.png
-  category: public.app-category.graphics-design
-  hardenedRuntime: false
-  gatekeeperAssess: false
-  target:
-    - dmg
-    - zip
-  artifactName: sig-dream-${version}-mac-${arch}.${ext}
-
-dmg:
-  title: ${productName} ${version}
+  createStartMenuShortcut: true
 
 linux:
-  icon: assets/icon.png
-  category: Graphics
-  synopsis: Open-source local-first AI infinite canvas & creative studio
-  maintainer: ChenShuo2004 <220584709+ChenShuo2004@users.noreply.github.com>
+  electronLanguages: *resourceLanguages
+  executableName: opentv
+  syncDesktopName: true
+  icon: build/icon.png
+  category: Video
+  maintainer: OpenTV <maintainers@opentv.dev>
   target:
     - target: AppImage
       arch:
@@ -73,4 +138,3 @@ linux:
     - target: deb
       arch:
         - x64
-  artifactName: sig-dream-${version}-linux-${arch}.${ext}

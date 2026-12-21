@@ -1,33 +1,43 @@
 {
-  "name": "sig-dream-desktop",
-  "version": "0.3.4",
-  "description": "sig-dream · Zero-database, local-first AI infinite canvas & creative studio desktop app",
+  "name": "@sig-dream/desktop",
+  "productName": "sig-dream",
+  "desktopName": "sig-dream.desktop",
   "private": true,
+  "version": "0.4.0",
+  "description": "sig-dream cross-platform Electron desktop shell for macOS, Windows, and Linux.",
   "type": "module",
-  "main": "electron/main.mjs",
-  "author": {
-    "name": "ChenShuo2004",
-    "email": "220584709+ChenShuo2004@users.noreply.github.com"
-  },
-  "homepage": "https://github.com/ChenShuo2004/sig-dream",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/ChenShuo2004/sig-dream.git"
+  "main": "dist/main.mjs",
+  "author": "上海智启心源人工智能科技有限公司",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.19.0"
   },
   "scripts": {
-    "start": "node -e \"delete process.env.ELECTRON_RUN_AS_NODE; import('node:child_process').then(async ({ spawn }) => { const { default: electronPath } = await import('electron'); spawn(electronPath, ['.'], { stdio: 'inherit', env: process.env }).on('exit', (c) => process.exit(c ?? 0)); })\"",
-    "pack:dir": "electron-builder --dir --config electron-builder.yml --publish never",
-    "dist:mac": "electron-builder --mac --x64 --arm64 --config electron-builder.yml --publish never",
-    "dist:mac:arm64": "electron-builder --mac --arm64 --config electron-builder.yml --publish never",
-    "dist:mac:x64": "electron-builder --mac --x64 --config electron-builder.yml --publish never",
-    "dist:win": "electron-builder --win --x64 --config electron-builder.yml --publish never",
-    "dist:linux": "electron-builder --linux --x64 --config electron-builder.yml --publish never"
+    "test:updates": "node --experimental-strip-types --test scripts/updates.test.mjs",
+    "test:tools": "node --experimental-strip-types --test scripts/tools.test.mjs scripts/build.test.mjs scripts/sign-windows.test.mjs scripts/security.test.mjs e2e/feed.test.mjs e2e/lifecycle.test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "npm run build && electron .",
+    "media": "bash scripts/media.sh",
+    "pack:dir": "npm run build && electron-builder --dir --publish never",
+    "pack:mac": "npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --publish never",
+    "pack:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "pack:linux": "npm run build && electron-builder --linux AppImage --x64 --publish never",
+    "prebuild": "node scripts/check-vela.mjs",
+    "build": "npm --prefix .. run build && node scripts/build.mjs && node scripts/smoke-main.mjs",
+    "smoke:linux": "node scripts/smoke-linux.mjs",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
-    "electron": "45.4.1",
-    "electron-builder": "26.18.0"
+    "@electron/fuses": "1.8.0",
+    "@playwright/test": "1.66.0",
+    "electron": "43.9.2",
+    "electron-builder": "26.18.1",
+    "esbuild": "0.25.12",
+    "playwright": "1.66.0",
+    "resedit": "1.7.2"
   },
-  "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "11.0.9"
-  }
+  "homepage": "https://github.com/ChenShuo2004/sig-dream"
 }

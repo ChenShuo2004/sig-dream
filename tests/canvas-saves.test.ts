@@ -1,0 +1,255 @@
+import { createTestViteModuleLoader } from './helpers/vite-loader.ts';
+import assert from 'node:assert/strict';
+import { test, type TestContext } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
+import type { CanvasDocument } from '../shared/types.ts';
+import { createCanvasSaves } from '../web/src/store/canvasSaves.ts';
+
+test('failed saves retain the document through bounded backoff and manual retry', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const saves = createCanvasSaves();
+  const attempts: string[] = [];
+  const changes: boolean[] = [];
+  const unsubscribe = saves.subscribe(() => changes.push(saves.hasUnsavedChanges()));
+  let offline = true;
+  saves.enqueue('p:a', async () => {
+    attempts.push('QA CHANGED');
+    if (offline) throw new Error('503');
+  });
+  for (const delay of [250, 1000, 2000, 4000]) {
+    const before = attempts.length;
+    t.mock.timers.tick(delay - 1);
+    assert.equal(attempts.length, before);
+    t.mock.timers.tick(1);
+    await setImmediate();
+    assert.equal(attempts.length, before + 1);
+    assert.equal(saves.status(), 'error');
+    assert.ok(saves.hasUnsavedChanges());
+  }
+  t.mock.timers.tick(60_000);
+  assert.equal(attempts.length, 4);
+  offline = false;
+  assert.equal(await saves.flushAll(), true);
+  assert.deepEqual(attempts, Array(5).fill('QA CHANGED'));
+  assert.equal(saves.status(), 'synced');
+  assert.equal(changes.at(-1), false);
+  assert.ok(changes.slice(0, -1).every(Boolean));
+  unsubscribe();
+});
+
+test('flush joins in-flight writes and drains only the newest edit per canvas', async () => {
+  for (const failed of [false, true]) {
+    const saves = createCanvasSaves();
+    const writes: string[] = [];
+    const first = Promise.withResolvers<void>();
+    saves.enqueue('p:a', () => {
+      writes.push('first');
+      return first.promise;
+    });
+    void saves.flush('p:a');
+    saves.enqueue('p:a', async () => writes.push('obsolete'));
+    saves.enqueue('p:a', async () => writes.push('latest'));
+    saves.enqueue('q:a', async () => writes.push('independent'));
+    const leaving = saves.canLeave(() => assert.fail('successful flush must not prompt'));
+    assert.deepEqual(writes, ['first', 'independent']);
+    assert.ok(saves.hasUnsavedChanges('p:a'));
+    if (failed) first.reject(new Error('503'));
+    else first.resolve();
+    assert.ok(await leaving);
+    assert.deepEqual(writes, ['first', 'independent', 'latest']);
+    assert.ok(!saves.hasUnsavedChanges());
+  }
+});
+
+test('cancel keeps edits protected on navigation and unload until explicit discard', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const saves = createCanvasSaves();
+  let attempts = 0;
+  let prompts = 0;
+  const unload = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    saves.beforeUnload(event as BeforeUnloadEvent);
+    return event.defaultPrevented;
+  };
+  assert.equal(unload(), false);
+  saves.enqueue('p:a', async () => { attempts++; throw new Error('503'); });
+  assert.equal(unload(), true);
+  assert.equal(attempts, 1);
+  assert.equal(await saves.canLeave(() => { prompts++; return false; }), false);
+  assert.equal(saves.status(), 'error');
+  assert.equal(await saves.canLeave(() => { prompts++; return true; }), true);
+  assert.equal(prompts, 2);
+  t.mock.timers.tick(10_000);
+  assert.equal(attempts, 2);
+  assert.equal(unload(), false);
+});
+
+async function loadCanvasStore(t: TestContext) {
+  // Load the real store with the same aliases as the renderer. No HTTP listener,
+  // account, provider or workflow is needed for these mutation boundaries.
+  const server = await createTestViteModuleLoader(t);
+  let session: { dispose: () => Promise<void> } | undefined;
+  t.after(async () => {
+    await session?.dispose();
+    Reflect.deleteProperty(globalThis, 'document');
+    Reflect.deleteProperty(globalThis, 'window');
+  });
+  Object.assign(globalThis, {
+    document: { documentElement: { setAttribute() {}, style: {} } },
+    window: { matchMedia: () => ({ matches: false }), setTimeout() {}, clearTimeout() {} },
+  });
+  const { useAppStore, initializeStore } = await server.ssrLoadModule('/src/store/useAppStore.ts');
+  session = initializeStore({ get: () => null, set() {} });
+  const { api } = await server.ssrLoadModule('/src/api/client.ts');
+  const { canvasSaves } = await server.ssrLoadModule('/src/store/canvasSaves.ts');
+  return { useAppStore, api, canvasSaves };
+}
+
+test('OPEND-7279: deleting selected edges saves one undoable edit and keeps unrelated edges', async context => {
+  const { useAppStore, api, canvasSaves } = await loadCanvasStore(context);
+  const nodes = ['first', 'second', 'third'].map((id, index) => ({
+    id, type: 'text', position: { x: index * 500, y: 0 },
+    data: { label: id, nodeType: 'text', status: 'idle' },
+  }));
+  const selected = { id: 'selected', source: 'first', target: 'second' };
+  const other = { id: 'other', source: 'first', target: 'third' };
+  const doc = { projectId: 'p', id: 'a', nodes, edges: [selected, other] };
+  useAppStore.setState({ activeProjectId: 'p', activeCanvasId: 'a', canvases: { 'p:a': doc } });
+  const writes: CanvasDocument[] = [];
+  api.saveCanvas = async (_project: string, canvas: CanvasDocument) => {
+    writes.push(canvas);
+    return canvas;
+  };
+  const { getState } = useAppStore;
+  getState().setSelectedEdgeIds([selected.id, 'missing']);
+  assert.deepEqual(getState().selectedEdgeIds, [selected.id]);
+  assert.equal(canvasSaves.hasUnsavedChanges(), false);
+  getState().deleteElements([], getState().selectedEdgeIds);
+  await canvasSaves.flushAll();
+  assert.deepEqual(getState().selectedEdgeIds, []);
+  getState().undo();
+  await canvasSaves.flushAll();
+  assert.equal(getState().canUndo, false);
+  getState().redo();
+  await canvasSaves.flushAll();
+  assert.deepEqual(writes.map(write => write.edges), [[other], [selected, other], [other]]);
+  for (const write of writes) assert.deepEqual(write.nodes, nodes);
+});
+
+test('take selection, entity extraction and stitching wait for the latest save and stop on failure', async t => {
+  const { useAppStore, api, canvasSaves } = await loadCanvasStore(t);
+  const doc = { projectId: 'p', id: 'a', name: 'A', nodes: [], edges: [], createdAt: '1', updatedAt: '1', revision: 'r1' };
+  useAppStore.setState({ activeProjectId: 'p', activeCanvasId: 'a', canvases: { 'p:a': doc } });
+  const calls: string[] = [];
+  api.selectNodeTake = async (_project: string, _id: string, _node: string, _index: number, revision: string) => {
+    assert.equal(revision, 'r1');
+    calls.push('take');
+    return { canvas: { ...doc, updatedAt: '2', revision: 'r2' } };
+  };
+  api.extractEntities = async () => {
+    calls.push('entities');
+    return { canvas: { ...doc, updatedAt: '3', revision: 'r3' }, entities: [] };
+  };
+  api.stitchCanvas = async () => {
+    calls.push('stitch');
+    return { canvas: { ...doc, updatedAt: '4', revision: 'r4' } };
+  };
+  useAppStore.setState({ refreshProjectAssets: async () => {} });
+  const state = useAppStore.getState();
+  for (const [name, version, act] of [
+    ['take', '2', () => state.selectNodeTake('node', 1)],
+    ['entities', '3', () => state.extractEntities({ text: 'test', createCharacterNodes: true })],
+    ['stitch', '4', () => state.stitchCanvas({})],
+  ] as const) {
+    calls.length = 0;
+    canvasSaves.enqueue('p:a', async () => { throw new Error('503'); });
+    await act();
+    assert.equal(calls.length, 0);
+    assert.equal(useAppStore.getState().toasts.at(-1)?.kind, 'error');
+    assert.ok(canvasSaves.hasUnsavedChanges('p:a'));
+
+    const gate = Promise.withResolvers<void>();
+    canvasSaves.enqueue('p:a', () => { calls.push('first'); return gate.promise; });
+    const pending = act();
+    assert.deepEqual(calls, ['first']);
+    canvasSaves.enqueue('p:a', async () => calls.push('latest'));
+    gate.resolve();
+    await pending;
+    assert.deepEqual(calls, ['first', 'latest', name]);
+    assert.equal(useAppStore.getState().getActiveCanvas().updatedAt, version);
+  }
+
+  // A failed flush resolves but retains the pending document. Never rename against that stale base.
+  api.renameCanvas = async () => { calls.push('rename'); return doc; };
+  canvasSaves.enqueue('p:a', async () => { throw new Error('503'); });
+  await canvasSaves.flush('p:a');
+  assert.ok(canvasSaves.hasUnsavedChanges('p:a'));
+  await assert.rejects(state.renameCanvas(doc, 'Unsaved'), /pending edits/);
+  assert.ok(!calls.includes('rename'));
+
+  // A job can write after our final PUT commits but before its response arrives.
+  const ready = Promise.withResolvers<void>();
+  api.getCanvas = async () => {
+    ready.resolve();
+    return { ...doc, updatedAt: '5', revision: 'r5', nodes: [{ id: 'new' }] };
+  };
+  const response = Promise.withResolvers<void>();
+  canvasSaves.enqueue('p:a', () => response.promise);
+  const saving = canvasSaves.flush('p:a');
+  state.handleAppEvent({ type: 'node:updated', projectId: 'p', canvasId: 'a', nodeId: 'new', payload: { node: { id: 'new' } } });
+  assert.equal(useAppStore.getState().getActiveCanvas().updatedAt, '4');
+  response.resolve();
+  await saving;
+  await ready.promise;
+  assert.equal(useAppStore.getState().getActiveCanvas().nodes[0].id, 'new');
+});
+
+test('OPEND-7395 review: updateJob retains all active queued/running jobs beyond 30 while capping finished history', async context => {
+  const { useAppStore } = await loadCanvasStore(context);
+  const { handleAppEvent } = useAppStore.getState();
+
+  for (let i = 1; i <= 35; i++) {
+    handleAppEvent({
+      type: 'job:progress',
+      projectId: 'p',
+      payload: {
+        job: {
+          id: `finished-${i}`,
+          projectId: 'p',
+          kind: 'node',
+          status: 'completed',
+          progress: 100,
+          message: 'done',
+          startedAt: `2026-12-16T00:00:${String(i).padStart(2, '0')}Z`,
+          finishedAt: `2026-12-16T00:01:${String(i).padStart(2, '0')}Z`,
+        },
+      },
+    });
+  }
+
+  for (let i = 1; i <= 34; i++) {
+    handleAppEvent({
+      type: 'job:progress',
+      projectId: 'p',
+      payload: {
+        job: {
+          id: `active-${i}`,
+          projectId: 'p',
+          canvasId: 'a',
+          nodeId: `n-${i}`,
+          kind: 'node',
+          status: i === 1 ? 'running' : 'queued',
+          progress: i === 1 ? 20 : 0,
+          message: 'queued',
+          startedAt: `2026-12-16T00:02:${String(i).padStart(2, '0')}Z`,
+        },
+      },
+    });
+  }
+
+  const jobs = useAppStore.getState().jobs;
+  const active = jobs.filter((j: { finishedAt?: string }) => !j.finishedAt);
+  const finished = jobs.filter((j: { finishedAt?: string }) => Boolean(j.finishedAt));
+  assert.equal(active.length, 34, 'all 34 active queued/running jobs must stay visible');
+  assert.equal(finished.length, 30, 'finished history stays capped at 30');
+});

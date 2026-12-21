@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>羊光之下 · 年会交付台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#28231f;font:14px/1.6 system-ui}main,header>div{max-width:1260px;margin:auto;padding:22px 32px}header{background:#211c1a;color:#ffe6b0}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header strong{margin-right:auto;font-size:19px}button,select,input,textarea,.upload{font:inherit;border:1px solid #ddd7cd;border-radius:8px;padding:9px 13px;background:white;color:inherit;min-width:0}button,select,.upload{cursor:pointer}button:hover,.upload:hover{border-color:#b17937}button:disabled{opacity:.55}header button,select{background:#39312e;border-color:#544742}button.active,.primary{background:#963921;color:white;border-color:#963921}.hero{background:linear-gradient(90deg,#251914 34%,transparent 75%),url(/guide/image1.jpg) right center/auto 100% no-repeat,#251914;padding:36px 32px;color:white;border-radius:16px}h1{font-size:33px;margin:8px 0}small,.hint{color:#806e60}small{font-size:13px}.hero small{color:#f4cb89;letter-spacing:2px}nav{margin:22px 0}section{padding:24px;border-radius:14px;background:white;border:1px solid #e7e2db}h2,h3{margin:0 0 12px}.grid{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:12px}.person{display:grid;grid-template-columns:1fr 1fr 1.3fr 2fr 2fr 80px;gap:8px;margin:9px 0}input,textarea{width:100%;display:block;margin-top:5px}textarea{height:370px;resize:vertical;line-height:1.85}aside{display:grid;gap:6px;align-content:start}aside button{text-align:left}.layout{display:grid;grid-template-columns:240px 1fr;gap:22px}.board{width:100%;max-height:215px;object-fit:contain;background:#f7f1e9}.asset{display:grid;grid-template-columns:repeat(auto-fill,minmax(193px,1fr));gap:12px;margin-top:16px}.asset label{overflow-wrap:anywhere}.asset img{display:block;width:100%;height:100px;object-fit:contain}.ok{color:#237651}.missing{color:#ab4929}.line{border-top:1px solid #eee;padding:12px 0;display:flex;align-items:center;justify-content:space-between}#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25201e;color:white;border-radius:10px;padding:14px 22px;max-width:85%;overflow-wrap:anywhere}#msg:empty{display:none}label{display:block}a{color:#9e4629}pre{white-space:pre-wrap} @media(max-width:880px){.person,.grid{grid-template-columns:repeat(2,1fr)}.layout{display:block}.hero{background:#251914}aside{margin-bottom:20px}}
+</style>
+<header><div><strong>◈　羊光之下　 /　年会交付台</strong><select id="projects"></select><button onclick="change(Date.now())">＋ 新建客户</button><button onclick="job('open')">项目文件夹</button></div></header>
+<main><div class="hero"><small>2027　 /　企业年会电影模板</small><h1 id="heading"></h1><div id="stats"></div><p>六位主角　 ·　 九段 × 15 秒　 ·　 16:9 横屏</p></div><nav id="nav"></nav><section id="panel"></section><p class="hint">本地保存到「影片 / 羊光交付台」　·　<a href="https://rcntvlxu08fi.feishu.cn/docx/ExoEdEBF8oB2Aixhecwc6uF5noO" target="_blank">飞书制作手册 ↗</a>　·　封面与参考板仅供对照，第一至第六幕为重建稿。</p></main><div id="msg" role="status"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+let uid=localStorage.gala||String(Date.now()),data,p,keys,page=0,shot=0,timer,notice
+function say(t,ms=4000){clearTimeout(notice);$('msg').textContent=t;if(ms)notice=setTimeout(()=>say('',0),ms)}
+window.onunhandledrejection=e=>say(e.reason.message,10000)
+async function api(action,body=JSON.stringify(p)){
+ const res=await fetch('/'+uid+'/'+action,{method:'POST',headers:{'X-Gala':'1'},body})
+ const v=await res.json();if(!res.ok)throw Error(v);return v
+}
+async function change(id){await save();if(!data.projects[id]){uid=String(id);const fresh=await api('load','');await api('save',JSON.stringify(fresh.p))}localStorage.gala=id;location.reload()}
+async function save(){clearTimeout(timer);await api('save')}
+function edit(){stats();clearTimeout(timer);timer=setTimeout(save,450)}
+function stats(){
+ $('heading').textContent=p.title
+ $('stats').textContent=p.company+'　 /　高清图 '+data.assets.filter(x=>x.startsWith('r')).length+' / '+keys.length+'　 ·　视频 '+data.assets.filter(x=>x.startsWith('v')).length+' / 9'
+}
+function field(k,label,type='text'){return '<label>'+label+'<input type="'+type+'" value="'+esc(p[k])+'" oninput="p.'+k+'=this.value;edit()"></label>'}
+const has=id=>data.assets.includes(id)
+function upload(id,txt){return '<label class="upload">'+txt+'<input hidden style="display:none" type=file accept="'+(id[0]=='r'?'image/*':'video/*')+'" onchange="put(\''+id+'\',this.files[0])"></label>'}
+async function put(id,f,batch=false){if(!f)return;await api(id,f);if(!has(id))data.assets.push(id);if(!batch)draw()}
+async function batch(list){let n=0;for(const f of list){let i=keys.findIndex(k=>data.files[k].normalize()===f.name.normalize());if(i>=0){await put('r'+i,f,true);n++}}draw();say('已匹配 '+n+' 张，未匹配 '+(list.length-n)+' 张')}
+async function job(action){
+ document.body.inert=true;say('正在本地处理，请保持窗口开启…',0)
+ try{await save();say(await api(action),9000);if(action=='frames'||action=='rushes'){data.assets=(await api('load','')).assets;draw()}}catch(e){say(e.message,10000)}finally{document.body.inert=false}
+}
+function draw(){
+ stats()
+ $('nav').innerHTML=['01　客户与演员','02　素材库','03　分段制作','04　合成交付','品牌替换 · 羊光源'].map((x,i)=>'<button class="'+(i==page?'active':'')+'" onclick="page='+i+';draw()">'+x+'</button>').join('')+'<button style="margin-left:auto" onclick="save().then(()=>say(\'项目已保存\'))">保存项目</button>'
+ let html=''
+ if(page===0){
+ html='<h2>本次年会</h2><div class="grid">'+field('company','公司全称')+field('year','年份','number')+field('animal','年份主题')+field('title','片名')+'</div><br><h2>六人定格名牌</h2><p class="hint">按老板、技术、销售、行政、设计、财务顺序替换。秒数以第一幕起点为准。更换岗位后可在分段制作里修改动作和台词。</p>'
+ html+=p.roles.map((r,i)=>'<div class="person">'+r.map((v,j)=>'<label><small>'+['岗位','姓名','称号','介绍','口头禅','定格秒数'][j]+'</small><input value="'+esc(v)+'" oninput="p.roles['+i+']['+j+']=this.value;edit()"></label>').join('')+'</div>').join('')
+ html+='<br><button class="primary" onclick="page=1;draw()">准备素材 →</button>'
+ }else if(page===1){
+ html='<div class="row"><h2>高清原图</h2><label class="upload">按原文件名批量匹配<input style="display:none" multiple type=file accept="image/*" onchange="batch(this.files)"></label><button onclick="job(\'frames\')">从第一、二、四幕补缺失截图</button></div><p>点击单个位置可上传或替换，所有引用该图的段落同步更新。双造型图上半为办公装，下半为礼服。请核对片名、公司及人物造型。</p><div class="asset">'+keys.map((k,i)=>upload('r'+i,(has('r'+i)?'<img src="/'+uid+'/r'+i+'.png">':'<span class="missing">＋ </span>')+k+'<br><small>'+esc(data.files[k])+'</small>')).join('')+'</div>'
+ }else if(page===2){
+ let s=data.shots[shot]
+ html='<div class="layout"><aside>'+data.shots.map((v,i)=>'<button class="'+(shot==i?'active':'')+'" onclick="shot='+i+';draw()">'+esc(v.title)+'<br><small style="color:inherit">'+v.refs.filter(k=>has('r'+keys.indexOf(k))).length+'/'+v.refs.length+' 图　'+(has('v'+i)?'已导入视频':'待制作')+'</small></button>').join('')+'<button onclick="job(\'pack\')">导出九段制作包</button></aside><div><h2>'+esc(s.title)+'</h2><a target="_blank" href="/guide/image'+(shot+2)+'.jpg"><img class="board" src="/guide/image'+(shot+2)+'.jpg"></a><p>'+s.labels.map((x,i)=>'<span class="'+(has('r'+keys.indexOf(s.refs[i]))?'ok':'missing')+'">'+(i+1)+' '+x+'</span>').join('　')+'</p><b>手册原编号 · 可编辑</b>　<small>保留原图号，输出时自动压到 10 张以内。项目变量在输出时替换。</small><textarea id="body" oninput="p.bodies[shot]=this.value;edit()">'+esc(p.bodies[shot])+'</textarea><br><div class="row"><button class="primary" onclick="preview()">查看 MAGI-2 指令与新图号</button>'+upload('v'+shot,has('v'+shot)?'替换本段视频':'导入本段视频')+'</div><div id="result"></div></div></div>'
+ }else if(page===4){
+ p.adjust??={};p.brand??=''
+ html='<h2>羊光源　/　客户品牌替换</h2><p>使用剪映母版的原始视频。办公室墙面使用商标和简称，片尾显示公司全称。原片中的人物、年份、电影票与声音保持不变。</p>'
+ if(data.master){
+ html+='<div class="grid">'+field('brand','墙面品牌简称（建议 4–6 字）')+field('company','片尾公司全称')+'<label class="upload">上传商标 PNG<input type="file" accept="image/*" onchange="logoUpload(this.files[0])"></label>'+(data.logo?'<div><img style="max-width:120px;height:54px;background:#483328" src="/'+uid+'/logo.png"><button onclick="logoUpload(null)">改用纯文字</button></div>':'<small>未上传时使用文字牌。建议使用透明底浅色图标。</small>')+'</div><br><div class="row"><button class="primary" onclick="makeBrand()">生成三段替换视频</button><button onclick="job(\'rushes\')">补入 8 段母版原视频到素材库</button></div><p class="hint">独立输出三段原尺寸 MP4，不覆盖工程或素材库。补入原视频不含品牌修改，第六幕颁奖段待补。剪映中的其他叠加图层需单独核对。</p><div id="brandResult"></div><details><summary>精调六处跟随位置</summary>'
+ html+=data.tracks.map((x,j)=>'<div class="grid"><b>'+x+'</b>'+['水平位移 px','垂直位移 px','缩放 %'].map((label,k)=>'<label>'+label+'<input type=number value="'+esc((p.adjust[j]||[0,0,100])[k])+'" oninput="(p.adjust['+j+']??=[0,0,100])['+k+']=Number(this.value);edit()"></label>').join('')+'</div>').join('')+'</details>'
+ }else html+='<p>未找到影片目录下的羊光源母版。</p>'
+ }else{
+ html='<h2>按原顺序合成</h2><p>保留各段实际时长和原声，缺音轨补静音。名牌在第一幕暂停画面，停留期间静音。设为 0 可关闭。片尾延长最后一帧。</p><div class="grid">'+field('hold','每人定格 0–8 秒','number')+field('end','片尾 0–10 秒','number')+'</div><br>'+data.shots.map((v,i)=>'<div class="line">'+esc(v.title)+upload('v'+i,has('v'+i)?'✓ 已导入 · 替换':'＋ 导入视频')+'</div>').join('')+'<br><div class="row"><button onclick="job(\'pack\')">导出制作包与缺图清单</button><button class="primary" '+(data.shots.every((_,i)=>has('v'+i))?'':'disabled')+' onclick="job(\'render\')">合成 1080p MP4 并校验</button></div>'
+ }
+ $('panel').innerHTML=html
+}
+async function preview(){
+ const [groups,body]=(await api('preview'))[shot]
+ $('result').innerHTML='<pre>'+esc(groups.map((g,i)=>'@图片'+(i+1)+'　'+g.join(' ｜ ')).join('\n'))+'</pre><button onclick="navigator.clipboard.writeText($(\'compiled\').textContent).then(()=>say(\'已复制\'))">复制指令</button><pre id="compiled">'+esc(body)+'</pre>'
+ $('result').scrollIntoView()
+}
+async function logoUpload(f){
+ if(f===undefined)return
+ await api(f?'logo':'clearlogo',f||JSON.stringify(p));data.logo=!!f;draw()
+}
+async function makeBrand(){
+ document.body.inert=true;say('正在合成并校验三段视频…',0)
+ try{
+ const folder=await api('brand')
+ $('brandResult').innerHTML='<button id="showFolder">打开本次输出文件夹</button> <button id="applyBrand" class="primary">使用本次替换结果并备份旧视频</button>'+[[1,'第一幕 · 办公室',0],[2,'第二幕 · 时空门',6.8],[8,'第七幕 · 片尾',14.85]].map(([i,name,t])=>'<h3>'+name+'</h3><video controls muted preload="auto" style="width:100%;max-width:840px" src="/'+uid+'/'+folder+'/'+i+'.mp4#t='+t+'"></video>').join('')
+ $('showFolder').onclick=()=>job(folder)
+ $('applyBrand').onclick=async()=>{await job('use-'+folder);data.assets=(await api('load','')).assets;stats()}
+ say('已生成三段，请检查墙面和片尾。')
+ }finally{document.body.inert=false}
+}
+async function init(){
+ data=await api('load','');p=data.p;keys=Object.keys(data.files);localStorage.gala=uid
+ if(Object.keys(data.projects).length&&!data.projects[uid]){uid=Object.keys(data.projects).at(-1);localStorage.gala=uid;return init()}
+ data.projects[uid]=p.company
+ for(let [k,v] of Object.entries(data.projects))$('projects').add(new Option(v+' · '+k.slice(-5),k,false,k===uid))
+ $('projects').onchange=e=>change(e.target.value);if(location.hash=='#brand')page=4;draw();await save()
+}
+init()
+</script></html>

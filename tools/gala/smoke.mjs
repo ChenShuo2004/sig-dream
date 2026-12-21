@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core'
+const browser=await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true})
+try{
+const t=await browser.newPage()
+t.on('pageerror',console.error)
+await t.setViewport({width:1280,height:940})
+await t.goto(process.argv[2])
+await t.waitForSelector('.person',{timeout:4000})
+await t.screenshot({path:'/tmp/gala-ui.png'})
+await t.click('header button')
+await t.waitForFunction(()=>document.querySelectorAll('#projects option').length>=2,{timeout:4000})
+await t.click('nav button:nth-child(2)')
+await (await t.$('.asset input')).uploadFile('guide/image1.jpg')
+await t.waitForSelector('.asset img',{timeout:4000})
+await t.click('nav button:nth-child(3)')
+await t.click('aside button:nth-child(6)')
+await t.click('#panel .primary')
+await t.waitForSelector('#compiled',{timeout:4000})
+console.log(await t.$eval('#compiled',x=>x.innerText.slice(0,260)))
+await t.click('nav button:nth-child(4)')
+console.log(await t.$$eval('.line',a=>a.length))
+}finally{await browser.close()}

@@ -1,0 +1,3 @@
+# Protect GitHub Actions workflows, composite actions, and repository config.
+# Enforced by the "Protect .github via CODEOWNERS" repository ruleset on main.
+/.github/ @PerishCode @heggria @alchemistklk @nettee @qd1993102 @lefarcen
