@@ -197,10 +197,10 @@ module.exports = async ({ appOutDir, electronPlatformName, packager }) => {
         if (existsSync(bin)) execFileSync('codesign', ['--force', '--sign', '-', bin]);
       }
       const fwDir = join(app, 'Contents/Frameworks');
-      execFileSync('codesign', ['--force', '--sign', '-', join(fwDir, 'Electron Framework.framework')]);
+      execFileSync('codesign', ['--force', '--deep', '--sign', '-', join(fwDir, 'Electron Framework.framework')]);
       for (const item of readdirSync(fwDir)) {
         if (item.endsWith('.app') || item.endsWith('.framework')) {
-          execFileSync('codesign', ['--force', '--sign', '-', '--entitlements', ent, join(fwDir, item)]);
+          execFileSync('codesign', ['--force', '--deep', '--sign', '-', '--entitlements', ent, join(fwDir, item)]);
         }
       }
       execFileSync('codesign', ['--force', '--sign', '-', '--entitlements', ent, app]);
