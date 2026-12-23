@@ -1,26 +1,18 @@
-<p align="center"><img src="docs/assets/readme/opentv-logo.svg" width="400" alt="OpenDesign TV"></p>
-
-<p align="center"><strong>🎬 Open-Source Alternative to Higgsfield &amp; LibTV — 💸 Cut AI Video Cost 10×, 🚀 Ship 1M-View Viral Hits &amp; $100K Dramas</strong></p>
-
 <p align="center">
-  <img src="docs/assets/readme/opentv-hero.webp" width="100%" alt="OpenDesign TV — Open-Source Alternative to Higgsfield & LibTV. Direct 9:16 short dramas, motion comics, and AI films on an infinite canvas with 22 local AI agents and 1/10-cost multimodal models.">
+  <img src="docs/assets/readme/sig-dream-hero.jpg" width="100%" alt="sig-dream — Local-First AI Infinite Canvas, 3D Director, Multi-Track Video Editor & 22+ BYOA Agent Studio">
 </p>
 
+<p align="center"><strong>🎬 Local-First AI Infinite Canvas, 3D Director, Multi-Track Video Editor &amp; 22+ BYOA Agent Studio</strong></p>
+
 <p align="center">
+  <a href="https://github.com/ChenShuo2004/sig-dream/releases/latest"><img src="https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=flat-square&amp;color=111111&amp;labelColor=e4e4e7&amp;label=Release" alt="Latest Release"></a>
+  <a href="https://github.com/ChenShuo2004/sig-dream/stargazers"><img src="https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=flat-square&amp;color=18181b&amp;labelColor=f4f4f5" alt="GitHub Stars"></a>
   <a href="package.json"><img src="docs/assets/readme/badges/node.svg" alt="Node.js 22.19+"></a>
   <a href="LICENSE"><img src="docs/assets/readme/badges/license.svg" alt="Apache 2.0 license"></a>
-  <a href="https://github.com/nexu-io/open-design"><img src="docs/assets/readme/badges/built-by-opendesign.svg" alt="Built by OpenDesign"></a>
+  <a href="https://x.com/ChenshuoAI"><img src="https://img.shields.io/badge/X-@ChenshuoAI-111111?style=flat-square&amp;logo=x&amp;logoColor=white" alt="Follow @ChenshuoAI on X"></a>
 </p>
 
-<p align="center">
-  <a href="https://go.open-design.ai/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=opentv&amp;utm_content=readme_en"><img src="docs/assets/readme/badges/opendesign-go.svg" alt="OpenDesign Go model subscriptions" /></a>
-  <a href="https://discord.com/invite/M7NnHS9gNa"><img src="docs/assets/readme/badges/discord.svg" alt="Join the OpenDesign TV Discord" /></a>
-  <a href="https://x.com/OpenDesignHQ"><img src="docs/assets/readme/badges/x-opendesignhq.svg" alt="OpenDesign on X (@OpenDesignHQ)" /></a>
-  <a href="https://x.com/OpenDesignDevs"><img src="docs/assets/readme/badges/x-opendesigndevs.svg" alt="OpenDesign Developers on X (@OpenDesignDevs)" /></a>
-  <a href="https://www.youtube.com/channel/UChtshixMhvtgBWzoD9R_Qfg"><img src="docs/assets/readme/badges/youtube.svg" alt="OpenDesign on YouTube" /></a>
-</p>
-
-<p align="center"><a href="#workspace">Workspace</a> · <a href="#quick-start">Quick Start</a> · <a href="#agent-wall">Agents</a> · <a href="#showcase">Showcase</a> · <a href="#features">Why OpenDesign TV</a> · <a href="#publish-monetize">Platforms &amp; Roadmap</a> · <a href="#technical-guide">Setup &amp; MCP</a> · <a href="#community">Community</a></p>
+<p align="center"><a href="https://github.com/ChenShuo2004/sig-dream/releases/latest"><strong>Download Desktop</strong></a> · <a href="https://aiyouwendu.com/zh/products/sig-dream/">Website</a> · <a href="#workspace">Workspace</a> · <a href="#quick-start">Quick Start</a> · <a href="#agent-wall">Agents</a> · <a href="#showcase">Showcase</a> · <a href="#features">Features</a> · <a href="#technical-guide">Setup &amp; MCP</a></p>
 
 <div align="center">
 
@@ -28,9 +20,9 @@
 
 </div>
 
-# 📺 Introducing OpenDesign TV
+# 🎬 Introducing sig-dream
 
-✨ OpenDesign TV is the **open-source, local-first alternative to Higgsfield & LibTV** — and the **best open-source tool to both make and watch hit short dramas & motion comics** for **ReelShort, DramaBox, PineDrama, and Hongguo** at **💸 1/10 the production cost**.
+✨ **sig-dream** is a **local-first, open-source AI infinite canvas & full-stack video studio** — uniting **Master Studio**, **3D Director**, **multi-track video editing**, **LibTV generation**, **cross-shot scene replacement**, and **22+ local BYOA coding agents** in one workspace.
 
 - 🤖 **Native BYOA — Direct Full Short Dramas with Your Coding Agent.** Drive script breakdown, infinite-canvas DAGs, keyframes, video, lip-sync, and FFmpeg mastering straight from **GPT-6.3 Astra** (frame reading / 3D / subtitles), **Codex**, **Claude Code**, **DeepSeek (DSH)**, **Antigravity**, or **WorkBuddy** over **41 Headless MCP tools**.
 - 🎬 **210+ One-Click Remixable Short Drama Workflows.** Start from 210+ built-in short drama, motion comic, lip-sync ad, and A/B templates — swap cast, art style, voices, and languages in minutes.

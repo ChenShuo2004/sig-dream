@@ -1,26 +1,18 @@
-<p align="center"><img src="docs/assets/readme/opentv-logo.svg" width="400" alt="OpenDesign TV"></p>
-
-<p align="center"><strong>🎬 Higgsfield &amp; LibTV 오픈소스 대안 —— 💸 AI 영상 제작 비용을 1/10로 절감, 🚀 100만 조회수 바이럴과 10만 달러급 숏드라마 제작</strong></p>
-
 <p align="center">
-  <img src="docs/assets/readme/opentv-hero.ko.webp" width="100%" alt="OpenDesign TV —— Higgsfield & LibTV 오픈소스 대안. 22개 로컬 AI 에이전트와 1/10 비용 멀티모달 모델로 9:16 숏드라마·모션 코믹·AI 영화를 제작하세요.">
+  <img src="docs/assets/readme/sig-dream-hero.jpg" width="100%" alt="sig-dream — 로컬 퍼스트 오픈소스 AI 무한 캔버스, 3D 디렉터, 멀티트랙 영상 편집 & 22+ BYOA 에이전트 스튜디오">
 </p>
 
+<p align="center"><strong>🎬 로컬 퍼스트 오픈소스 AI 무한 캔버스, 3D 디렉터, 멀티트랙 영상 편집 &amp; 22+ BYOA 에이전트 스튜디오</strong></p>
+
 <p align="center">
+  <a href="https://github.com/ChenShuo2004/sig-dream/releases/latest"><img src="https://img.shields.io/github/v/release/ChenShuo2004/sig-dream?style=flat-square&amp;color=111111&amp;labelColor=e4e4e7&amp;label=Release" alt="Latest Release"></a>
+  <a href="https://github.com/ChenShuo2004/sig-dream/stargazers"><img src="https://img.shields.io/github/stars/ChenShuo2004/sig-dream?style=flat-square&amp;color=18181b&amp;labelColor=f4f4f5" alt="GitHub Stars"></a>
   <a href="package.json"><img src="docs/assets/readme/badges/node.svg" alt="Node.js 22.19+"></a>
   <a href="LICENSE"><img src="docs/assets/readme/badges/license.ko.svg" alt="Apache 2.0 라이선스"></a>
-  <a href="https://github.com/nexu-io/open-design"><img src="docs/assets/readme/badges/built-by-opendesign.ko.svg" alt="OpenDesign 제작"></a>
+  <a href="https://x.com/ChenshuoAI"><img src="https://img.shields.io/badge/X-@ChenshuoAI-111111?style=flat-square&amp;logo=x&amp;logoColor=white" alt="@ChenshuoAI"></a>
 </p>
 
-<p align="center">
-  <a href="https://go.open-design.ai/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=opentv&amp;utm_content=readme_ko"><img src="docs/assets/readme/badges/opendesign-go.svg" alt="OpenDesign Go" /></a>
-  <a href="https://discord.com/invite/M7NnHS9gNa"><img src="docs/assets/readme/badges/discord.svg" alt="OpenDesign TV Discord" /></a>
-  <a href="https://x.com/OpenDesignHQ"><img src="docs/assets/readme/badges/x-opendesignhq.svg" alt="@OpenDesignHQ" /></a>
-  <a href="https://x.com/OpenDesignDevs"><img src="docs/assets/readme/badges/x-opendesigndevs.svg" alt="@OpenDesignDevs" /></a>
-  <a href="https://www.youtube.com/channel/UChtshixMhvtgBWzoD9R_Qfg"><img src="docs/assets/readme/badges/youtube.svg" alt="OpenDesign YouTube" /></a>
-</p>
-
-<p align="center"><a href="#workspace">작업 화면</a> · <a href="#quick-start">빠른 시작</a> · <a href="#agent-wall">지원 에이전트</a> · <a href="#showcase">제작 사례</a> · <a href="#features">핵심 기능</a> · <a href="#publish-monetize">글로벌 플랫폼 &amp; 로드맵</a> · <a href="#technical-guide">MCP 설정</a> · <a href="#community">커뮤니티</a></p>
+<p align="center"><a href="https://github.com/ChenShuo2004/sig-dream/releases/latest"><strong>데스크톱 다운로드</strong></a> · <a href="https://aiyouwendu.com/zh/products/sig-dream/">공식 사이트</a> · <a href="#workspace">작업 화면</a> · <a href="#quick-start">빠른 시작</a> · <a href="#agent-wall">지원 에이전트</a> · <a href="#showcase">제작 사례</a> · <a href="#features">핵심 기능</a> · <a href="#technical-guide">MCP 설정</a></p>
 
 <div align="center">
 
@@ -28,9 +20,9 @@
 
 </div>
 
-# 📺 OpenDesign TV 소개
+# 🎬 sig-dream 소개
 
-✨ OpenDesign TV는 **오픈소스·로컬 퍼스트 Higgsfield & LibTV 대안**이자, **ReelShort·DramaBox·PineDrama·DramaWave·Vigloo·NetShort** 같은 글로벌 숏드라마와 모션 코믹을 **💸 1/10 비용으로 제작하고 바로 감상할 수 있는** 올인원 AI 영상 스튜디오입니다.
+✨ **sig-dream**은 **로컬 퍼스트 오픈소스 AI 무한 캔버스 & 올인원 영상 스튜디오**입니다. **Master Studio**, **3D 디렉터**, **멀티트랙 영상 편집**, **LibTV 생성**, **크로스샷 배경 교체**, 그리고 **22+ 로컬 BYOA 코딩 에이전트**를 하나의 워크스페이스에 통합했습니다.
 
 - 🤖 **네이티브 BYOA: 내 코딩 에이전트로 숏드라마 전편 연출.** **41개 Headless MCP 도구**를 통해 **GPT-6.3 Astra**(프레임 분석·3D 이해·자막 추출), **Codex**, **Claude Code**, **DeepSeek(DSH)**, **Antigravity**, **WorkBuddy**가 무한 캔버스 DAG, 이미지·영상 생성, 립싱크, FFmpeg 마스터링까지 직접 실행합니다.
 - 🎬 **210+ 원클릭 리믹스 숏드라마 워크플로우.** 210+개 숏드라마, 모션 코믹, 디지털 휴먼 광고, A/B 비교 템플릿 기본 내장. 캐릭터·화풍·성우·다국어 더빙을 몇 분 만에 교체할 수 있습니다.
