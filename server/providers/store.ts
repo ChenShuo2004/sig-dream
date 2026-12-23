@@ -620,7 +620,17 @@ function buildDefaultProviders(): ProviderConfig[] {
       enabled: false,
       baseUrl: 'https://api.manxiaobai.online/v1',
       defaultVideoModel: 'seedance-2.5-line-a',
-      notes: '漫小白中转站 · 支持 Seedance 2.5 / 2.0 多线路视频生成、首尾帧与多图全能参考。',
+      notes: '漫小白中转站 · 支持 Seedance 2.6 / 2.5 / 2.0 多线路视频生成、分块素材上传与多图全能参考。',
+      updatedAt: now,
+    },
+    {
+      id: 'onioncreate',
+      kind: 'openai-compatible',
+      name: '洋葱创作 (ai.onioncreate.xyz)',
+      enabled: false,
+      baseUrl: 'https://ai.onioncreate.xyz/v1',
+      defaultVideoModel: 'seedance-2.5-official-1080p',
+      notes: '洋葱创作 · 支持 Seedance 2.6 / 2.5 多图/音视频参考与 JSON 异步视频生成。',
       updatedAt: now,
     },
     {
@@ -3059,8 +3069,8 @@ export class ProviderService {
       if (!provider.apiKey?.trim()) throw new MissingProviderCredentialsError('OpenAI-compatible video API key is missing.');
       await req.onQueueState?.({ status: 'running', reason: 'direct' });
       const result = isArkProvider(provider.id, provider.baseUrl)
-        ? await generateArkVideo({ ...req, baseUrl: provider.baseUrl, apiKey: provider.apiKey, model: model.id }, this.arkTasks)
-        : await generateOpenAiRelayVideo({ ...req, baseUrl: provider.baseUrl, apiKey: provider.apiKey, model: model.id });
+        ? await generateArkVideo({ ...req, providerId: provider.id, baseUrl: provider.baseUrl, apiKey: provider.apiKey, model: model.id }, this.arkTasks)
+        : await generateOpenAiRelayVideo({ ...req, providerId: provider.id, baseUrl: provider.baseUrl, apiKey: provider.apiKey, model: model.id });
       return {
         modelId: model.id,
         providerId: provider.id,

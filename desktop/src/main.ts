@@ -17,6 +17,8 @@ import { parseUiLocale, type UiLocale } from '../../shared/ui-preferences.ts';
 import { isAllowedExternalUrl } from '../../shared/external-urls.ts';
 import { updateReadiness, type UpdateChannel } from './updatePolicy.ts';
 import { createDesktopUpdates, createShutdown } from './updates.ts';
+import { createGithubReleaseUpdater } from './githubUpdates.ts';
+import type { DesktopUpdateState } from '../../shared/desktop-updates.ts';
 import { ownsUpdateProtocol, toastRequest, updateProtocolFor } from './windowsUpdateToast.ts';
 import { createDesktopTracker } from './desktopTracking.ts';
 import { createSessionHealth } from './sessionHealth.ts';
@@ -307,6 +309,7 @@ const recovery = desktopRecovery({
   ready() {
     diagnostics.logger.log('main', 'info', 'window_loaded');
     if (mainWindow) void reportHome(mainWindow).catch(() => {});
+    if (githubUpdater) sendGithubUpdateState(githubUpdater.getState());
     void drainActivations();
   },
 });
@@ -423,15 +426,31 @@ function dispatchMenuAction(action: DesktopMenuAction): void {
 }
 
 let updates: ReturnType<typeof createDesktopUpdates>;
+let githubUpdater: ReturnType<typeof createGithubReleaseUpdater> | undefined;
+let stopGithubUpdater: (() => void) | undefined;
+
+function sendGithubUpdateState(state: DesktopUpdateState) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('sig-dream:update-state', state);
+    mainWindow.webContents.send('opentv:update-checking', state.status === 'checking');
+  }
+}
 
 function sendUpdateStatus() {
   if (mainWindow && !mainWindow.isDestroyed()) {
+    if (githubUpdater) {
+      sendGithubUpdateState(githubUpdater.getState());
+      return;
+    }
     mainWindow.webContents.send('opentv:update-checking', updates.manual);
   }
 }
 
 function checkForUpdates() {
   if (shutdown.active) return;
+  if (githubUpdater) {
+    return githubUpdater.check().then(() => undefined);
+  }
   if (updates.manual) return updates.check('manual');
   const check = updates.check('manual');
   sendUpdateStatus();
@@ -480,6 +499,21 @@ function registerIpc(): void {
   });
 
   handle('opentv:check-for-updates', () => checkForUpdates());
+  handle('sig-dream:update-get-state', () =>
+    githubUpdater?.getState() ?? { status: 'idle', currentVersion: app.getVersion() },
+  );
+  handle('sig-dream:update-download', () =>
+    githubUpdater ? githubUpdater.download() : { status: 'idle', currentVersion: app.getVersion() },
+  );
+  handle('sig-dream:update-install', async () => {
+    if (!githubUpdater) return { status: 'idle', currentVersion: app.getVersion() };
+    if (await updateReadiness(sidecar.origin) === 'busy') {
+      dialog.showErrorBox('sig-dream', strings().waitForTasks);
+      return githubUpdater.getState();
+    }
+    return githubUpdater.install();
+  });
+  handle('sig-dream:update-open-release', () => githubUpdater?.openReleasePage());
   handle('opentv:export-diagnostics', (_win, client: unknown) => diagnostics.exportArchive(client));
   handle('opentv:open-logs-dir', () => diagnostics.openLogs());
   handle('opentv:renderer-error', (_win, reason: unknown, fault: unknown) => diagnostics.rendererError(reason, fault));
@@ -1072,6 +1106,23 @@ void app.whenReady().then(async () => {
   if (platform !== 'win32') powerMonitor.on('shutdown', () => health?.end());
   app.setName('sig-dream');
   updates = createUpdates();
+  if (updateChannel === 'none') {
+    githubUpdater = createGithubReleaseUpdater({
+      currentVersion: app.getVersion(),
+      packaged: app.isPackaged,
+      onStateChange: sendGithubUpdateState,
+      stopBeforeInstall: async () => {
+        stopGithubUpdater?.();
+        health?.cancelLaunch();
+        await recovery.stop();
+      },
+      quitApp: () => app.exit(0),
+      openPath: targetPath => shell.openPath(targetPath),
+      openExternal: url => shell.openExternal(url),
+      logger: diagnostics.logger.updater,
+    });
+    stopGithubUpdater = githubUpdater.start();
+  }
   diagnostics.ready();
   registerIpc();
   installMenu();

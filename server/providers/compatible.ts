@@ -5,7 +5,13 @@ import { appendTextPath } from './text-url.ts';
 import { resolveMediaBinaries, validateMp4Buffer } from '../media/ffmpeg.ts';
 import { validateProviderMediaInput } from '../media/validate-media.ts';
 import { readErrorBody } from './error-body.ts';
-import { isArkProvider, isArkVideoModel, isCompatibleVideoModel } from '../../shared/compatible-provider.ts';
+import {
+  isArkProvider,
+  isArkVideoModel,
+  isCompatibleVideoModel,
+  isOnionCreateVideoRelay,
+  isOpenPixVideoRelay,
+} from '../../shared/compatible-provider.ts';
 import { arkImageFeatures, compatibleImageSpec } from '../../shared/ark-image.ts';
 import type { ModelDescriptor, ProviderTestResult } from '../../shared/types.ts';
 import { buildProviderConnectionFailure } from '../../shared/provider-errors.ts';
@@ -464,9 +470,22 @@ export async function generateCompatibleText(opts: CompatibleTextOptions): Promi
 }
 
 function compatibleErrorDetail(body: unknown, apiKey?: string) {
-  const error = (body as ArkTask | null)?.error ?? body as ArkTask['error'];
-  const message = typeof error === 'string' ? error :
-    [error?.code, error?.message].filter(value => typeof value === 'string').join(' ');
+  const obj = body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
+  const error = obj?.error ?? body;
+  let message = typeof error === 'string'
+    ? error
+    : error && typeof error === 'object'
+      ? [
+          (error as Record<string, unknown>).code,
+          (error as Record<string, unknown>).message,
+          (error as Record<string, unknown>).detail,
+        ].filter((value): value is string => typeof value === 'string' && Boolean(value.trim())).join(' ')
+      : '';
+  if (!message && obj) {
+    message = [obj.detail, obj.message, obj.msg]
+      .filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
+      .join(' ');
+  }
   const safe = apiKey?.trim() ? message.replaceAll(apiKey.trim(), '***') : message;
   return safe.replace(/Bearer\s+\S+|https?:\/\/\S+|data:image\/\S+/gi, '***').slice(0, 400);
 }
@@ -674,11 +693,11 @@ function computeRelayVideoSize(aspectRatio?: string, resolution?: string): strin
   return table[base]?.[ratio] ?? table[720]['16:9'];
 }
 
-async function relayMediaBlob(
+async function relayMediaBytes(
   input: string | Buffer,
   fallbackMime: string,
   signal: AbortSignal,
-): Promise<{ blob: Blob; ext: string }> {
+): Promise<{ buffer: Buffer; mime: string; ext: string }> {
   let buf: Buffer;
   let mime = fallbackMime;
   if (Buffer.isBuffer(input)) {
@@ -697,6 +716,14 @@ async function relayMediaBlob(
       buf = await readFile(trimmed);
     }
   }
+  if (!mime || mime === 'application/octet-stream') {
+    const header = buf.subarray(0, 12).toString('latin1');
+    if (header.startsWith('\xff\xd8\xff')) mime = 'image/jpeg';
+    else if (header.startsWith('\x89PNG')) mime = 'image/png';
+    else if (header.startsWith('RIFF') && header.endsWith('WEBP')) mime = 'image/webp';
+    else if (header.slice(4, 8) === 'ftyp') mime = 'video/mp4';
+    else mime = fallbackMime;
+  }
   const ext = mime.includes('jpeg') || mime.includes('jpg')
     ? 'jpg'
     : mime.includes('webp')
@@ -708,20 +735,39 @@ async function relayMediaBlob(
           : mime.includes('mpeg') || mime.includes('mp3')
             ? 'mp3'
             : 'png';
-  return { blob: new Blob([new Uint8Array(buf)], { type: mime }), ext };
+  return { buffer: buf, mime, ext };
+}
+
+async function relayMediaBlob(
+  input: string | Buffer,
+  fallbackMime: string,
+  signal: AbortSignal,
+): Promise<{ blob: Blob; ext: string; mime: string }> {
+  const { buffer, mime, ext } = await relayMediaBytes(input, fallbackMime, signal);
+  return { blob: new Blob([new Uint8Array(buffer)], { type: mime }), ext, mime };
 }
 
 interface RelayVideoTaskPayload {
   id?: string;
   task_id?: string;
+  logical_task_id?: string;
+  remote_id?: string;
   status?: string;
+  state?: string;
+  has_video?: boolean;
   url?: string;
   video_url?: string;
   result_url?: string;
+  content_url?: string;
   content?: { video_url?: string; url?: string } | null;
   error?: { message?: string } | string;
+  error_message?: string;
+  error_code?: string;
+  reason_code?: string;
+  next_action?: string;
   msg?: string;
   message?: string;
+  detail?: string;
 }
 
 function unwrapRelayVideoEnvelope(raw: unknown): RelayVideoTaskPayload {
@@ -736,13 +782,692 @@ function unwrapRelayVideoEnvelope(raw: unknown): RelayVideoTaskPayload {
           : 'Relay video request failed';
     throw new Error(errMsg);
   }
-  if (obj.data && typeof obj.data === 'object') {
+  if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) {
     return obj.data as RelayVideoTaskPayload;
   }
   return obj as RelayVideoTaskPayload;
 }
 
+async function downloadRelayMediaWithAuth(
+  url: string,
+  originBaseUrl: string,
+  apiKey: string,
+  signal: AbortSignal,
+): Promise<Buffer> {
+  const allowedOrigin = new URL(originBaseUrl).origin;
+  let current = new URL(url, allowedOrigin).href;
+  for (let hop = 0; hop < 5; hop++) {
+    const parsed = new URL(current);
+    const sameOrigin = parsed.origin === allowedOrigin;
+    const res = await fetch(current, {
+      method: 'GET',
+      headers: sameOrigin ? compatHeaders(apiKey) : { 'User-Agent': 'OpenTV/1.0' },
+      redirect: 'manual',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+    });
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const location = res.headers.get('location');
+      if (!location) throw new Error(`Video download redirect missing Location (HTTP ${res.status}).`);
+      current = new URL(location, current).href;
+      continue;
+    }
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      throw new Error(`Video content download failed (HTTP ${res.status}): ${errBody.slice(0, 200)}`);
+    }
+    return Buffer.from(await res.arrayBuffer());
+  }
+  throw new Error('Video content download redirected too many times.');
+}
+
+interface OpenPixVideoModelCap {
+  id?: string;
+  durations?: number[];
+  resolutions?: string[];
+  aspect_ratios?: string[];
+  generate_audio?: boolean[];
+  media?: {
+    first_frame?: boolean;
+    last_frame?: boolean;
+    reference_image?: { min?: number; max?: number } | false;
+    reference_video?: { min?: number; max?: number } | false;
+    reference_audio?: { min?: number; max?: number } | false;
+  };
+}
+
+const openPixCapsCache = new Map<string, { fetchedAt: number; byId: Map<string, OpenPixVideoModelCap> }>();
+
+async function fetchOpenPixVideoModelCap(
+  baseUrl: string,
+  modelId: string,
+  signal: AbortSignal,
+): Promise<OpenPixVideoModelCap | undefined> {
+  const now = Date.now();
+  const cached = openPixCapsCache.get(baseUrl);
+  if (cached && now - cached.fetchedAt < 5 * 60_000) {
+    return cached.byId.get(modelId);
+  }
+  try {
+    const res = await fetch(`${baseUrl}/videos/models`, {
+      method: 'GET',
+      headers: { Accept: 'application/json', 'User-Agent': 'OpenTV/1.0' },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+    });
+    if (!res.ok) return undefined;
+    const raw = (await res.json().catch(() => null)) as { data?: OpenPixVideoModelCap[] } | OpenPixVideoModelCap[] | null;
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [];
+    const byId = new Map<string, OpenPixVideoModelCap>();
+    for (const item of list) {
+      if (typeof item?.id === 'string' && item.id.trim()) {
+        byId.set(item.id.trim(), item);
+      }
+    }
+    openPixCapsCache.set(baseUrl, { fetchedAt: now, byId });
+    return byId.get(modelId);
+  } catch {
+    return undefined;
+  }
+}
+
+function pickNearestNumber(target: number, allowed?: number[]): number {
+  if (!Array.isArray(allowed) || !allowed.length) return target;
+  if (allowed.includes(target)) return target;
+  return allowed.reduce((best, candidate) =>
+    Math.abs(candidate - target) < Math.abs(best - target) ? candidate : best,
+  );
+}
+
+function pickAllowedResolution(requested: string | undefined, allowed?: string[]): string | undefined {
+  const norm = (requested || '720p').trim().toLowerCase();
+  const withP = /^\d+$/.test(norm) ? `${norm}p` : norm;
+  if (!Array.isArray(allowed) || !allowed.length) return withP;
+  const exact = allowed.find((item) => item.toLowerCase() === withP);
+  if (exact) return exact;
+  const rank = (v: string) => {
+    const l = v.toLowerCase();
+    if (l.includes('4k') || l.includes('2160')) return 2160;
+    if (l.includes('2k') || l.includes('1440')) return 1440;
+    if (l.includes('1080')) return 1080;
+    if (l.includes('720')) return 720;
+    if (l.includes('480')) return 480;
+    return Number.parseInt(l, 10) || 720;
+  };
+  const targetRank = rank(withP);
+  const lowerOrEqual = allowed.filter((item) => rank(item) <= targetRank);
+  if (lowerOrEqual.length) {
+    return lowerOrEqual.reduce((best, cur) => (rank(cur) > rank(best) ? cur : best));
+  }
+  return allowed.reduce((best, cur) => (rank(cur) < rank(best) ? cur : best));
+}
+
+async function uploadOpenPixVideoMedia(
+  baseUrl: string,
+  apiKey: string,
+  input: string | Buffer,
+  fallbackMime: string,
+  signal: AbortSignal,
+): Promise<string> {
+  if (typeof input === 'string') {
+    const trimmed = input.trim();
+    const parsed = URL.parse(trimmed);
+    if (
+      parsed &&
+      parsed.protocol === 'https:' &&
+      /(?:^|\.)(?:openpix\.cc|manxiaobai\.(?:online|top|com|cn))$/i.test(parsed.hostname)
+    ) {
+      return trimmed;
+    }
+  }
+  const { buffer, mime } = await relayMediaBytes(input, fallbackMime, signal);
+  const sha256 = createHash('sha256').update(buffer).digest('hex');
+  const initRes = await fetch(`${baseUrl}/video-uploads`, {
+    method: 'POST',
+    headers: compatHeaders(apiKey, { 'Content-Type': 'application/json', Accept: 'application/json' }),
+    body: JSON.stringify({ sha256, bytes: buffer.length, mime }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(40_000)]),
+  });
+  const initRaw = (await initRes.json().catch(() => null)) as {
+    id?: string;
+    offset?: number;
+    chunk_bytes?: number;
+    url?: string;
+    error?: unknown;
+    message?: string;
+  } | null;
+  if (!initRes.ok || !initRaw) {
+    throw new Error(
+      `Reference media upload init failed (HTTP ${initRes.status}): ${compatibleErrorDetail(initRaw, apiKey)}`,
+    );
+  }
+  let state = initRaw;
+  const uploadId = state.id;
+  const chunkBytes =
+    typeof state.chunk_bytes === 'number' && state.chunk_bytes > 0
+      ? state.chunk_bytes
+      : 4 * 1024 * 1024;
+  while (!state.url) {
+    if (!uploadId) throw new Error('Reference media upload did not return an upload ID.');
+    const offset = typeof state.offset === 'number' ? state.offset : 0;
+    if (offset < 0 || offset >= buffer.length) {
+      throw new Error(`Invalid reference media upload offset (${offset}).`);
+    }
+    const chunk = buffer.subarray(offset, Math.min(buffer.length, offset + chunkBytes));
+    const putRes = await fetch(`${baseUrl}/video-uploads/${encodeURIComponent(uploadId)}/${offset}`, {
+      method: 'PUT',
+      headers: compatHeaders(apiKey, { 'Content-Type': 'application/octet-stream', Accept: 'application/json' }),
+      body: new Uint8Array(chunk),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
+    });
+    const putRaw = (await putRes.json().catch(() => null)) as typeof initRaw;
+    if (!putRes.ok || !putRaw) {
+      throw new Error(
+        `Reference media chunk upload failed (HTTP ${putRes.status}): ${compatibleErrorDetail(putRaw, apiKey)}`,
+      );
+    }
+    if (!putRaw.url && (typeof putRaw.offset !== 'number' || putRaw.offset <= offset)) {
+      throw new Error('Reference media upload offset did not advance.');
+    }
+    state = putRaw;
+  }
+  return state.url;
+}
+
+async function generateOpenPixRelayVideo(opts: ArkVideoOptions) {
+  const baseUrl = cleanBaseUrl(opts.baseUrl);
+  const timeout = AbortSignal.timeout(20 * 60_000);
+  const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
+  signal.throwIfAborted();
+
+  const { ffmpeg } = await resolveMediaBinaries();
+  const cap = await fetchOpenPixVideoModelCap(baseUrl, opts.model, signal);
+  const normalizedMode = opts.mode ? normalizeVideoMode(opts.mode, opts.model) : undefined;
+  const refs = opts.referenceImages ?? [];
+  const supportsFirstFrame = cap?.media?.first_frame !== false;
+  const useReferenceMode =
+    !supportsFirstFrame ||
+    normalizedMode === 'reference-to-video' ||
+    refs.length > 0 ||
+    Boolean(opts.video) ||
+    Boolean(opts.audio);
+
+  const media: Array<{ role: string; url: string }> = [];
+  if (useReferenceMode) {
+    const allImages = [...(opts.image ? [opts.image] : []), ...refs.filter((r) => r !== opts.image)];
+    for (const img of allImages) {
+      const url = await uploadOpenPixVideoMedia(baseUrl, opts.apiKey, img, 'image/png', signal);
+      media.push({ role: 'reference_image', url });
+    }
+    if (opts.video) {
+      const url = await uploadOpenPixVideoMedia(baseUrl, opts.apiKey, opts.video, 'video/mp4', signal);
+      media.push({ role: 'reference_video', url });
+    }
+    if (opts.audio) {
+      const url = await uploadOpenPixVideoMedia(baseUrl, opts.apiKey, opts.audio, 'audio/mpeg', signal);
+      media.push({ role: 'reference_audio', url });
+    }
+  } else {
+    if (opts.image) {
+      const url = await uploadOpenPixVideoMedia(baseUrl, opts.apiKey, opts.image, 'image/png', signal);
+      media.push({ role: 'first_frame', url });
+    }
+    if (opts.lastImage && cap?.media?.last_frame !== false) {
+      const url = await uploadOpenPixVideoMedia(baseUrl, opts.apiKey, opts.lastImage, 'image/png', signal);
+      media.push({ role: 'last_frame', url });
+    }
+  }
+
+  const rawDuration = Math.max(4, Math.min(30, Math.round(opts.duration || 5)));
+  const duration = pickNearestNumber(rawDuration, cap?.durations);
+  const resolution = pickAllowedResolution(opts.resolution, cap?.resolutions);
+  const requestedRatio = opts.aspectRatio?.trim();
+  const aspectRatio =
+    requestedRatio && requestedRatio !== 'auto'
+      ? !cap?.aspect_ratios?.length || cap.aspect_ratios.includes(requestedRatio)
+        ? requestedRatio
+        : cap.aspect_ratios[0]
+      : undefined;
+
+  const body: Record<string, unknown> = {
+    model: opts.model,
+    prompt: opts.prompt || '',
+    duration,
+  };
+  if (resolution) body.resolution = resolution;
+  if (aspectRatio) body.aspect_ratio = aspectRatio;
+  if (media.length) body.media = media;
+  if (!cap?.generate_audio || cap.generate_audio.length > 0) {
+    const wantAudio = opts.generateAudio !== false;
+    if (!cap?.generate_audio || cap.generate_audio.includes(wantAudio)) {
+      body.generate_audio = wantAudio;
+    }
+  }
+
+  const requestId = opts.idempotencyKey
+    ? `sig_${createHash('sha256').update(`${opts.model}:${opts.idempotencyKey}`).digest('hex').slice(0, 32)}`
+    : randomUUID();
+
+  await opts.beforeDispatch?.();
+  let taskId = '';
+  let needsReceiptPoll = false;
+  try {
+    const createRes = await fetch(`${baseUrl}/videos/requests/${encodeURIComponent(requestId)}`, {
+      method: 'POST',
+      headers: compatHeaders(opts.apiKey, { 'Content-Type': 'application/json', Accept: 'application/json' }),
+      body: JSON.stringify(body),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(60_000)]),
+    });
+    const createRaw = createRes.headers.get('content-type')?.includes('json')
+      ? await createRes.json().catch(() => null)
+      : await createRes.text().catch(() => '');
+    if (createRes.status >= 500 || createRes.status === 429 || createRes.status === 409) {
+      needsReceiptPoll = true;
+    } else if (!createRes.ok) {
+      throw new Error(
+        `Video submission failed (HTTP ${createRes.status}): ${compatibleErrorDetail(createRaw, opts.apiKey)}`,
+      );
+    } else {
+      const created = unwrapRelayVideoEnvelope(createRaw);
+      taskId = (created.remote_id || created.task_id || created.id || '').trim();
+      if (!taskId) needsReceiptPoll = true;
+    }
+  } catch (err) {
+    if (signal.aborted || (err instanceof Error && err.message.startsWith('Video submission failed'))) {
+      throw err;
+    }
+    needsReceiptPoll = true;
+  }
+
+  while (!taskId && needsReceiptPoll) {
+    await delay(4000, undefined, { signal });
+    const receiptRes = await fetch(`${baseUrl}/videos/requests/${encodeURIComponent(requestId)}`, {
+      method: 'GET',
+      headers: compatHeaders(opts.apiKey, { Accept: 'application/json' }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+    });
+    const receiptRaw = receiptRes.headers.get('content-type')?.includes('json')
+      ? await receiptRes.json().catch(() => null)
+      : null;
+    if (receiptRes.status === 401 || receiptRes.status === 403) {
+      throw new Error(`Video receipt lookup failed (HTTP ${receiptRes.status}): ${compatibleErrorDetail(receiptRaw, opts.apiKey)}`);
+    }
+    if (!receiptRes.ok) continue;
+    const receipt = unwrapRelayVideoEnvelope(receiptRaw);
+    const recovered = (receipt.remote_id || receipt.task_id || '').trim();
+    if (recovered) {
+      taskId = recovered;
+      break;
+    }
+    if (receipt.state === 'rejected' || receipt.state === 'failed') {
+      throw new Error(`Video submission rejected: ${compatibleErrorDetail(receiptRaw, opts.apiKey)}`);
+    }
+  }
+
+  if (!taskId) throw new Error('Manxiaobai relay did not return a video task ID.');
+
+  for (;;) {
+    let pollDelayMs = 4000;
+    let pollRes: Response;
+    try {
+      pollRes = await fetch(`${baseUrl}/videos/${encodeURIComponent(taskId)}`, {
+        method: 'GET',
+        headers: compatHeaders(opts.apiKey, { Accept: 'application/json' }),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+      });
+    } catch (err) {
+      if (signal.aborted) throw err;
+      await delay(pollDelayMs, undefined, { signal });
+      continue;
+    }
+
+    const retryAfter = Number.parseInt(pollRes.headers.get('retry-after') || '', 10);
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      pollDelayMs = Math.max(2000, Math.min(15_000, retryAfter * 1000));
+    }
+    if (pollRes.status === 429 || pollRes.status === 502 || pollRes.status === 503 || pollRes.status === 504) {
+      await delay(pollDelayMs, undefined, { signal });
+      continue;
+    }
+    const pollRaw = await pollRes.json().catch(() => null);
+    if (!pollRes.ok) {
+      throw new Error(
+        `Video status query failed (HTTP ${pollRes.status}): ${compatibleErrorDetail(pollRaw, opts.apiKey)}`,
+      );
+    }
+    const state = unwrapRelayVideoEnvelope(pollRaw);
+    const statusLower = (state.status || '').toLowerCase();
+    const mediaUrl = [
+      state.video_url,
+      state.result_url,
+      state.url,
+      state.content?.video_url,
+      state.content?.url,
+    ].find((u) => typeof u === 'string' && /^https?:\/\//i.test(u));
+
+    if (mediaUrl || statusLower === 'completed' || statusLower === 'succeeded' || statusLower === 'success') {
+      const buffer = mediaUrl
+        ? (await downloadMediaOutput(mediaUrl, { signal })).buffer
+        : await downloadRelayMediaWithAuth(
+            `${baseUrl}/videos/${encodeURIComponent(taskId)}/content`,
+            baseUrl,
+            opts.apiKey,
+            signal,
+          );
+      if (ffmpeg) {
+        await validateMp4Buffer(buffer, ffmpeg, signal);
+      }
+      return { predictionId: taskId, outputs: [{ buffer, mimeType: 'video/mp4' }] };
+    }
+
+    if (statusLower === 'failed' || statusLower === 'error' || statusLower === 'cancelled' || statusLower === 'canceled' || statusLower === 'expired') {
+      const errDetail =
+        typeof state.error === 'string'
+          ? state.error
+          : state.error?.message || state.error_message || state.message || state.msg || statusLower;
+      throw new Error(`Video generation failed: ${errDetail}`);
+    }
+
+    await opts.onProgress?.(state.status || 'running');
+    await delay(pollDelayMs, undefined, { signal });
+  }
+}
+
+interface OnionCreateModelCap {
+  id: string;
+  allowedDurations: number[];
+  allowedRatios: string[];
+  resolutions: string[];
+  maxImages?: number;
+  maxVideos?: number;
+  maxAudios?: number;
+}
+
+const onionCapsCache = new Map<string, { fetchedAt: number; byId: Map<string, OnionCreateModelCap> }>();
+
+async function fetchOnionCreateModelCap(
+  baseUrl: string,
+  apiKey: string,
+  modelId: string,
+  signal: AbortSignal,
+): Promise<OnionCreateModelCap | undefined> {
+  const key = `${baseUrl}:${apiKey.slice(-6)}`;
+  const now = Date.now();
+  const cached = onionCapsCache.get(key);
+  if (cached && now - cached.fetchedAt < 5 * 60_000) {
+    return cached.byId.get(modelId);
+  }
+  try {
+    const res = await fetch(`${baseUrl}/models`, {
+      method: 'GET',
+      headers: compatHeaders(apiKey, { Accept: 'application/json' }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+    });
+    if (!res.ok) return undefined;
+    const raw = (await res.json().catch(() => null)) as { data?: Array<Record<string, unknown>> } | null;
+    const rows = Array.isArray(raw?.data) ? raw.data : [];
+    const byId = new Map<string, OnionCreateModelCap>();
+    for (const row of rows) {
+      const id = typeof row?.id === 'string' ? row.id.trim() : '';
+      if (!id) continue;
+      byId.set(id, {
+        id,
+        allowedDurations: Array.isArray(row.allowed_durations)
+          ? row.allowed_durations.map((n) => Number(n)).filter((n) => Number.isFinite(n))
+          : [],
+        allowedRatios: Array.isArray(row.allowed_ratios)
+          ? row.allowed_ratios.filter((s): s is string => typeof s === 'string' && Boolean(s.trim())).map((s) => s.trim())
+          : [],
+        resolutions: Array.isArray(row.resolutions)
+          ? row.resolutions.filter((s): s is string => typeof s === 'string' && Boolean(s.trim())).map((s) => s.trim())
+          : [],
+        maxImages: typeof row.max_images === 'number' && Number.isFinite(row.max_images) ? row.max_images : undefined,
+        maxVideos: typeof row.max_videos === 'number' && Number.isFinite(row.max_videos) ? row.max_videos : undefined,
+        maxAudios: typeof row.max_audios === 'number' && Number.isFinite(row.max_audios) ? row.max_audios : undefined,
+      });
+    }
+    onionCapsCache.set(key, { fetchedAt: now, byId });
+    return byId.get(modelId);
+  } catch {
+    return undefined;
+  }
+}
+
+async function uploadOnionCreateAsset(
+  baseUrl: string,
+  apiKey: string,
+  input: string | Buffer,
+  fallbackMime: string,
+  namePrefix: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const { blob, ext } = await relayMediaBlob(input, fallbackMime, signal);
+  const form = new FormData();
+  form.append('file', blob, `${namePrefix}.${ext}`);
+  const res = await fetch(`${baseUrl}/assets`, {
+    method: 'POST',
+    headers: compatHeaders(apiKey),
+    body: form,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(180_000)]),
+  });
+  const raw = res.headers.get('content-type')?.includes('json')
+    ? await res.json().catch(() => null)
+    : await res.text().catch(() => '');
+  if (!res.ok) {
+    throw new Error(`OnionCreate asset upload failed (HTTP ${res.status}): ${compatibleErrorDetail(raw, apiKey)}`);
+  }
+  const data = unwrapRelayVideoEnvelope(raw);
+  const id = (data.id || '').trim();
+  if (!id) throw new Error('OnionCreate asset upload did not return an asset ID.');
+  return id;
+}
+
+function formatOnionCreateError(message: string): string {
+  if (message.includes('MEDIA_PARAMETER_ENUM_MISMATCH')) {
+    return '生成失败：当前分辨率或画面参数不在该模型允许范围内，请按模型支持规格重试（积分已退回）。';
+  }
+  return message.replace(/\s*\(request_id:[^)]*\)/g, '').trim();
+}
+
+async function generateOnionCreateRelayVideo(opts: ArkVideoOptions) {
+  const baseUrl = cleanBaseUrl(opts.baseUrl);
+  const timeout = AbortSignal.timeout(20 * 60_000);
+  const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
+  signal.throwIfAborted();
+
+  const { ffmpeg } = await resolveMediaBinaries();
+  const cap = await fetchOnionCreateModelCap(baseUrl, opts.apiKey, opts.model, signal);
+
+  const refs = opts.referenceImages ?? [];
+  const allImages: Array<string | Buffer> = [
+    ...(opts.image ? [opts.image] : []),
+    ...(opts.lastImage && opts.lastImage !== opts.image ? [opts.lastImage] : []),
+    ...refs.filter((r) => r !== opts.image && r !== opts.lastImage),
+  ];
+  const maxImages = cap?.maxImages ?? 9;
+  const maxVideos = cap?.maxVideos ?? 3;
+  const maxAudios = cap?.maxAudios ?? 3;
+  if (allImages.length > maxImages) {
+    throw new Error(`洋葱创作模型 ${opts.model} 最多支持 ${maxImages} 张参考图（当前 ${allImages.length} 张）。`);
+  }
+  if (opts.video && maxVideos === 0) {
+    throw new Error(`洋葱创作模型 ${opts.model} 不支持参考视频输入。`);
+  }
+  if (opts.audio && maxAudios === 0) {
+    throw new Error(`洋葱创作模型 ${opts.model} 不支持参考音频输入。`);
+  }
+
+  const uploadJobs: Array<{ input: string | Buffer; mime: string; name: string }> = [
+    ...allImages.map((input, idx) => ({ input, mime: 'image/png', name: `ref-${idx + 1}` })),
+    ...(opts.video ? [{ input: opts.video, mime: 'video/mp4', name: 'ref-video' }] : []),
+    ...(opts.audio ? [{ input: opts.audio, mime: 'audio/mpeg', name: 'ref-audio' }] : []),
+  ];
+  const assetIds: string[] = [];
+  for (let i = 0; i < uploadJobs.length; i += 2) {
+    const batch = uploadJobs.slice(i, i + 2);
+    const ids = await Promise.all(
+      batch.map((item) => uploadOnionCreateAsset(baseUrl, opts.apiKey, item.input, item.mime, item.name, signal)),
+    );
+    assetIds.push(...ids);
+  }
+
+  const rawDuration = Math.max(4, Math.min(30, Math.round(opts.duration || 5)));
+  const duration = pickNearestNumber(rawDuration, cap?.allowedDurations);
+  const requestedRatio = opts.aspectRatio?.trim();
+  const aspectRatio =
+    requestedRatio && requestedRatio !== 'auto'
+      ? !cap?.allowedRatios?.length || cap.allowedRatios.includes(requestedRatio)
+        ? requestedRatio
+        : cap.allowedRatios[0]
+      : undefined;
+  const resolution = pickAllowedResolution(opts.resolution, cap?.resolutions);
+  const logicalTaskId = opts.idempotencyKey
+    ? createHash('sha256').update(`${opts.model}:${opts.idempotencyKey}`).digest('hex').slice(0, 36)
+    : randomUUID();
+
+  const body: Record<string, unknown> = {
+    model_id: opts.model,
+    prompt: opts.prompt || '',
+    asset_ids: assetIds,
+    logical_task_id: logicalTaskId,
+    duration,
+    ...(aspectRatio ? { aspect_ratio: aspectRatio } : {}),
+    ...(resolution ? { resolution } : {}),
+  };
+
+  await opts.beforeDispatch?.();
+  const createRes = await fetch(`${baseUrl}/videos`, {
+    method: 'POST',
+    headers: compatHeaders(opts.apiKey, {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'Idempotency-Key': logicalTaskId,
+    }),
+    body: JSON.stringify(body),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
+  });
+  const createRaw = createRes.headers.get('content-type')?.includes('json')
+    ? await createRes.json().catch(() => null)
+    : await createRes.text().catch(() => '');
+  if (!createRes.ok) {
+    throw new Error(
+      `Video submission failed (HTTP ${createRes.status}): ${formatOnionCreateError(compatibleErrorDetail(createRaw, opts.apiKey))}`,
+    );
+  }
+  const created = unwrapRelayVideoEnvelope(createRaw);
+  const taskId = (
+    created.logical_task_id ||
+    (createRaw && typeof createRaw === 'object' ? String((createRaw as Record<string, unknown>).logical_task_id || '') : '') ||
+    created.id ||
+    created.task_id ||
+    logicalTaskId
+  ).trim();
+
+  let useTaskListFallback = false;
+  for (;;) {
+    await delay(5000, undefined, { signal });
+    let state: RelayVideoTaskPayload | undefined;
+    try {
+      if (!useTaskListFallback) {
+        const pollRes = await fetch(`${baseUrl}/videos/${encodeURIComponent(taskId)}`, {
+          method: 'GET',
+          headers: compatHeaders(opts.apiKey, { Accept: 'application/json' }),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+        });
+        if (pollRes.status === 404 || pollRes.status === 405) {
+          useTaskListFallback = true;
+        } else if (pollRes.status === 502 || pollRes.status === 503 || pollRes.status === 504 || pollRes.status === 429) {
+          continue;
+        } else {
+          const pollRaw = await pollRes.json().catch(() => null);
+          if (!pollRes.ok) {
+            throw new Error(
+              `Video status query failed (HTTP ${pollRes.status}): ${compatibleErrorDetail(pollRaw, opts.apiKey)}`,
+            );
+          }
+          state = unwrapRelayVideoEnvelope(pollRaw);
+        }
+      }
+      if (useTaskListFallback) {
+        const listRes = await fetch(`${baseUrl}/tasks`, {
+          method: 'GET',
+          headers: compatHeaders(opts.apiKey, { Accept: 'application/json' }),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+        });
+        if (listRes.status === 502 || listRes.status === 503 || listRes.status === 504 || listRes.status === 429) {
+          continue;
+        }
+        const listRaw = (await listRes.json().catch(() => null)) as { data?: RelayVideoTaskPayload[] } | null;
+        if (!listRes.ok) {
+          throw new Error(
+            `Video status query failed (HTTP ${listRes.status}): ${compatibleErrorDetail(listRaw, opts.apiKey)}`,
+          );
+        }
+        const rows = Array.isArray(listRaw?.data) ? listRaw.data : [];
+        state = rows.find((row) => row.id === taskId || row.logical_task_id === taskId);
+      }
+    } catch (err) {
+      if (signal.aborted) throw err;
+      continue;
+    }
+
+    if (!state) {
+      await opts.onProgress?.('pending');
+      continue;
+    }
+    const statusLower = (state.status || '').toLowerCase();
+    if (
+      statusLower === 'succeeded' ||
+      statusLower === 'completed' ||
+      statusLower === 'success' ||
+      statusLower === 'succeed'
+    ) {
+      if (state.has_video === false) {
+        await opts.onProgress?.('processing');
+        continue;
+      }
+      const downloadId = (state.id || state.logical_task_id || taskId).trim();
+      const contentTarget =
+        typeof state.content_url === 'string' && state.content_url.trim()
+          ? state.content_url.trim()
+          : `${baseUrl}/videos/${encodeURIComponent(downloadId)}/content`;
+      const buffer = await downloadRelayMediaWithAuth(contentTarget, baseUrl, opts.apiKey, signal);
+      if (ffmpeg) {
+        await validateMp4Buffer(buffer, ffmpeg, signal);
+      }
+      return { predictionId: downloadId, outputs: [{ buffer, mimeType: 'video/mp4' }] };
+    }
+
+    if (
+      statusLower === 'failed' ||
+      statusLower === 'error' ||
+      statusLower === 'cancelled' ||
+      statusLower === 'canceled' ||
+      statusLower === 'expired'
+    ) {
+      const rawErr =
+        state.error_message ||
+        (typeof state.error === 'string' ? state.error : state.error?.message) ||
+        state.detail ||
+        state.message ||
+        statusLower;
+      throw new Error(`Video generation failed: ${formatOnionCreateError(rawErr)}`);
+    }
+
+    await opts.onProgress?.(state.status || 'running');
+  }
+}
+
 export async function generateOpenAiRelayVideo(opts: ArkVideoOptions) {
+  const providerId = opts.providerId ?? '';
+  if (isOpenPixVideoRelay(providerId, opts.baseUrl)) {
+    return generateOpenPixRelayVideo(opts);
+  }
+  if (isOnionCreateVideoRelay(providerId, opts.baseUrl)) {
+    return generateOnionCreateRelayVideo(opts);
+  }
+  return generateGenericOpenAiRelayVideo(opts);
+}
+
+async function generateGenericOpenAiRelayVideo(opts: ArkVideoOptions) {
   const baseUrl = cleanBaseUrl(opts.baseUrl);
   const timeout = AbortSignal.timeout(20 * 60_000);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
@@ -768,21 +1493,22 @@ export async function generateOpenAiRelayVideo(opts: ArkVideoOptions) {
   form.append('prompt', opts.prompt || '');
   form.append('seconds', seconds);
   form.append('size', size);
-  form.append('resolution_name', resName);
-  form.append('generate_audio', String(opts.generateAudio !== false));
-  form.append('watermark', 'false');
-  form.append('mode', useReferenceMode ? 'reference' : 'frames');
 
   if (useReferenceMode) {
     const allImages = [...(opts.image ? [opts.image] : []), ...refs.filter((r) => r !== opts.image)];
-    for (let i = 0; i < allImages.length; i++) {
-      const { blob, ext } = await relayMediaBlob(allImages[i]!, 'image/png', signal);
-      form.append('image[]', blob, `ref-${i + 1}.${ext}`);
+    if (allImages.length === 1 && !opts.video && !opts.audio) {
+      const { blob, ext } = await relayMediaBlob(allImages[0]!, 'image/png', signal);
+      form.append('input_reference', blob, `ref-1.${ext}`);
+    } else {
+      for (let i = 0; i < allImages.length; i++) {
+        const { blob, ext } = await relayMediaBlob(allImages[i]!, 'image/png', signal);
+        form.append('input_reference', blob, `ref-${i + 1}.${ext}`);
+      }
     }
   } else {
     if (opts.image) {
       const { blob, ext } = await relayMediaBlob(opts.image, 'image/png', signal);
-      form.append('first_frame', blob, `first.${ext}`);
+      form.append('input_reference', blob, `first.${ext}`);
     }
     if (opts.lastImage) {
       const { blob, ext } = await relayMediaBlob(opts.lastImage, 'image/png', signal);
@@ -852,21 +1578,14 @@ export async function generateOpenAiRelayVideo(opts: ArkVideoOptions) {
 
     const statusLower = (state.status || '').toLowerCase();
     if (mediaUrl || statusLower === 'completed' || statusLower === 'succeeded' || statusLower === 'success') {
-      let buffer: Buffer;
-      if (mediaUrl) {
-        const downloaded = await downloadMediaOutput(mediaUrl, { signal });
-        buffer = downloaded.buffer;
-      } else {
-        const contentRes = await fetch(`${baseUrl}/videos/${encodeURIComponent(taskId)}/content`, {
-          method: 'GET',
-          headers: compatHeaders(opts.apiKey),
-          signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
-        });
-        if (!contentRes.ok) {
-          throw new Error(`Video content download failed (HTTP ${contentRes.status}).`);
-        }
-        buffer = Buffer.from(await contentRes.arrayBuffer());
-      }
+      const buffer = mediaUrl
+        ? (await downloadMediaOutput(mediaUrl, { signal })).buffer
+        : await downloadRelayMediaWithAuth(
+            `${baseUrl}/videos/${encodeURIComponent(taskId)}/content`,
+            baseUrl,
+            opts.apiKey,
+            signal,
+          );
       if (ffmpeg) {
         await validateMp4Buffer(buffer, ffmpeg, signal);
       }

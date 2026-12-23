@@ -453,7 +453,10 @@ export const api = {
       {method:"POST",body:JSON.stringify({path,kind})});
   },
   async checkStudioLibTV(projectId:string){
-    return request<{token:string;account:string}>(`/projects/${encodeURIComponent(projectId)}/studio-libtv/check`,{method:'POST',body:'{}'});
+    return request<{token:string;account:string;team?:number}>(`/projects/${encodeURIComponent(projectId)}/studio-libtv/check`,{method:'POST',body:'{}'});
+  },
+  async loginStudioLibTV(projectId:string){
+    return request<{token:string;account:string;team?:number}>(`/projects/${encodeURIComponent(projectId)}/studio-libtv/login`,{method:'POST',body:'{}'});
   },
   async recheckStudioLibTV(projectId: string, canvasId: string, nodeId: string) {
     return request<{ ok: boolean }>(`/projects/${encodeURIComponent(projectId)}/canvases/${encodeURIComponent(canvasId)}/studio-libtv/recheck`,

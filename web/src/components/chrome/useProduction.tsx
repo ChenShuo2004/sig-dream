@@ -70,6 +70,7 @@ export function useProduction(
   const [cart, setCart] = useState<RequestSpec[]>([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [authorizingLibtv, setAuthorizingLibtv] = useState(false);
   const guard = useRef(false);
   const [compare, setCompare] = useState<string[]>([]);
 
@@ -543,8 +544,32 @@ export function useProduction(
         </>
       )}
       {error && <p role="alert">{error}</p>}
-      {allLib && !sending && (identity || error) &&
-        <StudioButton onClick={() => open([...cart])}>重新核对 LibTV 账号</StudioButton>}
+      {allLib && !sending && (identity || error) && (
+        <div className="mc-line">
+          <StudioButton disabled={authorizingLibtv} onClick={() => open([...cart])}>
+            重新核对 LibTV 账号
+          </StudioButton>
+          {!identity && (
+            <StudioButton
+              disabled={authorizingLibtv}
+              onClick={() => {
+                setAuthorizingLibtv(true);
+                setError("正在拉起浏览器进行 LibTV 授权登录，完成后会自动返回…");
+                api
+                  .loginStudioLibTV(project)
+                  .then((info) => {
+                    verify(info);
+                    setError("");
+                  })
+                  .catch((e) => setError(e instanceof ApiError ? e.message : String(e)))
+                  .finally(() => setAuthorizingLibtv(false));
+              }}
+            >
+              {authorizingLibtv ? "等待浏览器授权…" : "一键授权登录 LibTV"}
+            </StudioButton>
+          )}
+        </div>
+      )}
       <div className="mc-line">
         <StudioButton disabled={sending} onClick={() => setCart([])}>
           取消

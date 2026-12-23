@@ -29,6 +29,7 @@ import {
 import { canOpenPricingPage, WalletBalance } from '../billing/Billing';
 import { OpenTvMark } from '../common/OpenTvMark';
 import { GlobalAccountMenu } from './GlobalAccountMenu';
+import { DesktopUpdatePill } from './DesktopUpdateBar';
 import { useProjectActions } from './ProjectActions';
 
 const compactStars = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
@@ -275,6 +276,7 @@ export function ProjectTabBar() {
       </div>
 
       <div className="otv-row1-right">
+        <DesktopUpdatePill />
         {isHome && <GitHubStarLink />}
         {showWallet && !parsedWorkspace && <WalletBalance />}
 

@@ -1,4 +1,5 @@
 import { storageGroups, type StorageAction, type StorageGroup } from '../../shared/storage.ts';
+import type { DesktopUpdateState } from '../../shared/desktop-updates.ts';
 import type {
   CapabilityId, HostInvokeResult, UniversalHostBridge,
 } from '@opendesignai/contracts';
@@ -21,7 +22,12 @@ interface Preload {
   exportDiagnostics?: (client?: unknown) => Promise<void>;
   rendererError?: (reason: unknown, fault: unknown) => Promise<void>;
   checkForUpdates?: () => Promise<void>;
+  getUpdateState?: () => Promise<DesktopUpdateState>;
+  downloadUpdate?: () => Promise<DesktopUpdateState>;
+  installUpdate?: () => Promise<DesktopUpdateState>;
+  openReleasePage?: () => Promise<void>;
   subscribeUpdateChecking?: (callback: (checking: boolean) => void) => () => void;
+  subscribeUpdateState?: (callback: (state: DesktopUpdateState) => void) => () => void;
   switchApiEnvironment?: (environment: 'test' | 'prod') => Promise<void>;
   windowMinimize?: () => Promise<void>;
   windowToggleMaximize?: () => Promise<void>;
@@ -131,12 +137,38 @@ export function createStandaloneHost(win?: HostWindow): ProductHost {
       },
     });
   }
-  const { checkForUpdates, subscribeUpdateChecking } = desktop ?? {};
+  const {
+    checkForUpdates,
+    getUpdateState,
+    downloadUpdate,
+    installUpdate,
+    openReleasePage,
+    subscribeUpdateChecking,
+    subscribeUpdateState,
+  } = desktop ?? {};
   if (typeof checkForUpdates === 'function') {
+    const updateMethods: Record<string, Handler> = {
+      checkForUpdates: async () => hostOk(await checkForUpdates()),
+    };
+    if (typeof getUpdateState === 'function') {
+      updateMethods.getState = async () => hostOk(await getUpdateState());
+    }
+    if (typeof downloadUpdate === 'function') {
+      updateMethods.downloadUpdate = async () => hostOk(await downloadUpdate());
+    }
+    if (typeof installUpdate === 'function') {
+      updateMethods.installUpdate = async () => hostOk(await installUpdate());
+    }
+    if (typeof openReleasePage === 'function') {
+      updateMethods.openReleasePage = async () => hostOk(await openReleasePage());
+    }
+    const updateEvents: string[] = [];
+    if (subscribeUpdateChecking) updateEvents.push('checking');
+    if (subscribeUpdateState) updateEvents.push('state');
     providers.push({
       id: appUpdates,
-      methods: { checkForUpdates: async () => hostOk(await checkForUpdates()) },
-      events: subscribeUpdateChecking ? ['checking'] : [],
+      methods: updateMethods,
+      events: updateEvents,
     });
   }
   if (typeof getAppInfo === 'function') providers.push({ id: appInfo, methods: { getAppInfo: async () => hostOk(await getAppInfo()) } });
@@ -218,6 +250,7 @@ export function createStandaloneHost(win?: HostWindow): ProductHost {
     subscribe(id, event, callback) {
       try {
         if (id === appUpdates && event === 'checking' && checkForUpdates) return subscribeUpdateChecking?.(callback) ?? noop;
+        if (id === appUpdates && event === 'state' && subscribeUpdateState) return subscribeUpdateState(callback);
         if (id === menu && event === 'action') return subscribeMenuActions?.(callback) ?? noop;
         return noop;
       } catch {

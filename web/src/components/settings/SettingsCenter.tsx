@@ -3,6 +3,7 @@ import { BUILD_VERSION } from '@shared/app-version';
 import { API_ENV } from '@shared/api-environment';
 import { apiEnvironment, appUpdates, diagnostics, getHost } from '../../host';
 import { desktopAppVersion } from './desktopVersion';
+import { useDesktopUpdateState } from '../chrome/DesktopUpdateBar';
 import { ConfirmBillingWorkspace } from '../common/ConfirmBillingWorkspace';
 import { WorkspaceBillingActions } from '../common/WorkspaceBillingActions';
 import { useScopedTimeout } from '../common/useScopedTimeout';
@@ -116,6 +117,7 @@ export function SettingsCenter() {
   }, [host]);
   const version = host.surface === 'desktop' ? appVersion ?? health?.version : BUILD_VERSION;
   const canCheckUpdates = host.surface === 'desktop' && host.available(appUpdates);
+  const desktopUpdate = useDesktopUpdateState();
   useEffect(() => {
     if (canCheckUpdates) return host.subscribe(appUpdates, 'checking', value => setCheckingUpdates(value === true));
   }, [canCheckUpdates, host]);
@@ -1592,18 +1594,71 @@ export function SettingsCenter() {
               </p>
               {version && <span className="otv-sc-pill">v{version}</span>}
               {canCheckUpdates && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={checkingUpdates}
-                  aria-busy={checkingUpdates}
-                  onClick={checkForUpdates}
-                >
-                  {checkingUpdates
-                    ? (isZh ? '检查中…' : 'Checking…')
-                    : (isZh ? '检查更新' : 'Check for Updates')}
-                </Button>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={checkingUpdates || desktopUpdate.state?.status === 'downloading' || desktopUpdate.state?.status === 'installing'}
+                      aria-busy={checkingUpdates}
+                      onClick={checkForUpdates}
+                    >
+                      {checkingUpdates
+                        ? (isZh ? '检查中…' : 'Checking…')
+                        : (isZh ? '检查更新' : 'Check for Updates')}
+                    </Button>
+                    {desktopUpdate.state?.status === 'available' && (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          if (desktopUpdate.state?.assetName) void desktopUpdate.download();
+                          else void desktopUpdate.openRelease();
+                        }}
+                      >
+                        {isZh
+                          ? `下载并更新 v${desktopUpdate.state.latestVersion}`
+                          : `Download v${desktopUpdate.state.latestVersion}`}
+                      </Button>
+                    )}
+                    {desktopUpdate.state?.status === 'ready' && (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => void desktopUpdate.install()}
+                      >
+                        {isZh
+                          ? `立即重启并安装 v${desktopUpdate.state.latestVersion}`
+                          : `Restart & Install v${desktopUpdate.state.latestVersion}`}
+                      </Button>
+                    )}
+                  </div>
+                  {desktopUpdate.state?.status === 'up-to-date' && (
+                    <span className="otv-sc-row-desc">
+                      {isZh ? '当前已是最新版本' : 'You are up to date'}
+                    </span>
+                  )}
+                  {desktopUpdate.state?.status === 'downloading' && (
+                    <span className="otv-sc-row-desc">
+                      {isZh
+                        ? `正在下载 v${desktopUpdate.state.latestVersion}（${desktopUpdate.state.downloadPercent ?? 0}%）…`
+                        : `Downloading v${desktopUpdate.state.latestVersion} (${desktopUpdate.state.downloadPercent ?? 0}%)…`}
+                    </span>
+                  )}
+                  {desktopUpdate.state?.status === 'installing' && (
+                    <span className="otv-sc-row-desc">
+                      {isZh ? '正在应用更新并重启应用…' : 'Applying update and restarting…'}
+                    </span>
+                  )}
+                  {desktopUpdate.state?.status === 'error' && desktopUpdate.state.error && (
+                    <span className="otv-sc-row-desc" style={{ color: 'var(--od-color-danger, #ef4444)' }}>
+                      {desktopUpdate.state.error}
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>

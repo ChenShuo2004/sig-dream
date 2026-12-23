@@ -5,19 +5,157 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { homedir } from "node:os";
-import { join } from "node:path";
-import { readFile } from "node:fs/promises";
-export async function connect() {
+import { dirname, join } from "node:path";
+import { access, readdir, readFile } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
+
+async function nvmBinDirs() {
+  try {
+    const base = join(homedir(), ".nvm", "versions", "node");
+    const versions = (await readdir(base)).sort().reverse();
+    return versions.slice(0, 3).map((v) => join(base, v, "bin"));
+  } catch {
+    return [];
+  }
+}
+
+async function binPath() {
+  const dirs = [
+    dirname(process.execPath),
+    join(homedir(), ".npm-global/bin"),
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    ...(await nvmBinDirs()),
+    "/usr/bin",
+    "/bin",
+    ...(process.env.PATH ? process.env.PATH.split(":") : []),
+  ];
+  return [...new Set(dirs.filter(Boolean))].join(":");
+}
+
+async function resolveNpxBin(pathEnv) {
+  const candidates = [
+    "/opt/homebrew/bin/npx",
+    "/usr/local/bin/npx",
+    join(homedir(), ".npm-global/bin/npx"),
+    ...pathEnv.split(":").map((d) => join(d, "npx")),
+  ];
+  for (const candidate of candidates) {
+    try {
+      await access(candidate, fsConstants.X_OK);
+      return candidate;
+    } catch {
+      /* continue */
+    }
+  }
+  return "npx";
+}
+
+async function hasMcpRemoteToken() {
+  try {
+    const root = join(homedir(), ".mcp-auth");
+    const entries = await readdir(root, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !entry.name.startsWith("mcp-remote")) continue;
+      const dir = join(root, entry.name);
+      const files = await readdir(dir).catch(() => []);
+      for (const file of files) {
+        if (!file.endsWith("_tokens.json")) continue;
+        try {
+          const parsed = JSON.parse(await readFile(join(dir, file), "utf8"));
+          if (parsed && (parsed.access_token || parsed.refresh_token)) return true;
+        } catch {
+          /* ignore corrupted token file */
+        }
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export async function connectMcpRemote({ allowAuth = false, initTimeoutMs = 20000 } = {}) {
+  const pathEnv = await binPath();
+  const npxBin = await resolveNpxBin(pathEnv);
+  const args = ["-y", "mcp-remote", "https://mcp.liblib.tv/mcp", "--transport", "http-only"];
+  if (allowAuth) args.push("--auth-timeout", "180");
+  const child = spawn(npxBin, args, {
+    cwd: homedir(),
+    env: { ...process.env, PATH: pathEnv },
+    stdio: ["pipe", "pipe", "ignore"],
+  });
+  const pending = new Map();
+  let seq = 0;
+  const send = (o) => child.stdin.write(JSON.stringify(o) + "\n");
+  const fail = () => {
+    for (const f of pending.values())
+      f({ error: { message: "LibTV MCP 连接中断" } });
+    pending.clear();
+  };
+  child.on("error", fail);
+  child.on("exit", fail);
+  child.stdin.on("error", fail);
+  const close = () => {
+    child.stdin.end();
+    child.kill();
+  };
+  createInterface({ input: child.stdout }).on("line", (line) => {
+    let msg;
+    try {
+      msg = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (msg.id != null && pending.has(msg.id)) pending.get(msg.id)(msg);
+  });
+  function request(method, params, timeoutMs = 45000) {
+    return new Promise((resolve, reject) => {
+      const id = ++seq;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(Error("LibTV 请求超时，请核对状态"));
+      }, timeoutMs);
+      pending.set(id, (r) => {
+        clearTimeout(timer);
+        pending.delete(id);
+        if (r.error) reject(Error(r.error.message || "LibTV 请求失败"));
+        else resolve(r.result);
+      });
+      send({ jsonrpc: "2.0", id, method, params });
+    });
+  }
+  try {
+    await request("initialize", {
+      protocolVersion: "2024-11-05",
+      capabilities: {},
+      clientInfo: { name: "sig_dream", version: "1.0.0" },
+    }, allowAuth ? Math.max(initTimeoutMs, 180000) : initTimeoutMs);
+    send({ jsonrpc: "2.0", method: "notifications/initialized" });
+    async function call(tool, args = {}) {
+      const r = await request("tools/call", { name: tool, arguments: args }, 900000);
+      if (r.isError)
+        throw Error(r.content?.[0]?.text?.slice(0, 300) || "LibTV 请求未完成");
+      if (r.structuredContent) return r.structuredContent;
+      return JSON.parse(r.content[0].text);
+    }
+    return {
+      call,
+      close,
+      tools: async () => (await request("tools/list", {}, 20000)).tools,
+    };
+  } catch (e) {
+    close();
+    throw e;
+  }
+}
+async function connectCodex() {
+  const pathEnv = await binPath();
   const child = spawn("codex", ["app-server"], {
     cwd: homedir(),
     env: {
       ...process.env,
-      PATH: [
-        join(homedir(), ".npm-global/bin"),
-        "/opt/homebrew/bin",
-        "/usr/local/bin",
-        process.env.PATH,
-      ].join(":"),
+      PATH: pathEnv,
     },
     stdio: ["pipe", "pipe", "ignore"],
   });
@@ -110,6 +248,20 @@ export async function connect() {
   } catch (e) {
     close();
     throw e;
+  }
+}
+export async function connect() {
+  if (await hasMcpRemoteToken()) {
+    try {
+      return await connectMcpRemote();
+    } catch {
+      /* Fall back to Codex app-server if mcp-remote is unavailable. */
+    }
+  }
+  try {
+    return await connectCodex();
+  } catch {
+    throw Error("LibTV 尚未授权或登录已过期，请点击「一键授权登录 LibTV」完成浏览器登录后再重新核对。");
   }
 }
 import { createHash, randomUUID } from "node:crypto";
@@ -477,15 +629,35 @@ export function registerStudio(api, store, jobs, canReadProject, openClient = co
   api.post("/projects/:id/studio-libtv/check", async (c) => {
     const id = c.req.param("id");
     if (!canReadProject(c, id)) return c.notFound();
-    const client = await openClient();
+    let client;
     try {
+      client = await openClient();
       const d = await doctor(client);
       const token = randomUUID();
       for (const [k, t] of tokens) if (t.until < Date.now()) tokens.delete(k);
       tokens.set(token, { id, who: accountKey(d), until: Date.now() + 600000 });
       return c.json({ token, account: d.identity.nickname || String(d.identity.userId), team: d.identity.activeTeamId });
+    } catch (e) {
+      return c.json({ error: errorMessage(e) }, 401);
     } finally {
-      client.close();
+      client?.close();
+    }
+  });
+  api.post("/projects/:id/studio-libtv/login", async (c) => {
+    const id = c.req.param("id");
+    if (!canReadProject(c, id)) return c.notFound();
+    let client;
+    try {
+      client = await connectMcpRemote({ allowAuth: true, initTimeoutMs: 180000 });
+      const d = await doctor(client);
+      const token = randomUUID();
+      for (const [k, t] of tokens) if (t.until < Date.now()) tokens.delete(k);
+      tokens.set(token, { id, who: accountKey(d), until: Date.now() + 600000 });
+      return c.json({ token, account: d.identity.nickname || String(d.identity.userId), team: d.identity.activeTeamId });
+    } catch (e) {
+      return c.json({ error: errorMessage(e) || "LibTV 授权未完成，请在浏览器完成登录后重试。" }, 401);
+    } finally {
+      client?.close();
     }
   });
   api.post("/projects/:id/canvases/:cid/studio-libtv", async (c) => {

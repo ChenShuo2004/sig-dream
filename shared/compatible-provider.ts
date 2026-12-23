@@ -2,6 +2,7 @@ import type { ModelModality, ProviderConfig } from './types.ts';
 
 export const KEY_REQUIRED_PRESETS = new Set([
   'manxiaobai',
+  'onioncreate',
   'openrouter',
   'openai',
   'gemini',
@@ -13,6 +14,18 @@ export const KEY_REQUIRED_PRESETS = new Set([
 const seedanceId = /^(?:doubao-)?seedance(?:[-.]|$)/i;
 const relayVideoId =
   /(?:^|[\/_-])(?:(?:doubao-)?seedance|sora|veo|kling|wan|happywan|hailuo|minimax[-_]?h3|h3[-_]|magi[-_]?2|vidu|jimeng|pixverse|luma|runway)(?:[-._\/0-9]|$)/i;
+
+export function isOpenPixVideoRelay(providerId: string, baseUrl: string): boolean {
+  if (/^manxiaobai$/i.test(providerId.trim())) return true;
+  const endpoint = URL.parse(baseUrl.trim());
+  return Boolean(endpoint && /(?:^|\.)(?:manxiaobai\.(?:online|top|com|cn)|openpix\.cc)$/i.test(endpoint.hostname));
+}
+
+export function isOnionCreateVideoRelay(providerId: string, baseUrl: string): boolean {
+  if (/^onioncreate$/i.test(providerId.trim())) return true;
+  const endpoint = URL.parse(baseUrl.trim());
+  return Boolean(endpoint && /(?:^|\.)onioncreate\.(?:xyz|com|ai|cn)$/i.test(endpoint.hostname));
+}
 
 export function isSeedanceModel(model: string): boolean {
   return model.trim().replace(/^opendesign:/i, '').split('/').some((part) => seedanceId.test(part));

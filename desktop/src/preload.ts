@@ -1,4 +1,5 @@
 import type { StorageAction } from '../../shared/storage.ts';
+import type { DesktopUpdateState } from '../../shared/desktop-updates.ts';
 import type { UiLocale } from '../../shared/ui-preferences.ts';
 import { contextBridge, ipcRenderer } from 'electron';
 
@@ -32,10 +33,15 @@ export interface OpenTVDesktopBridge {
   selectFolder: () => Promise<string | null>;
   getAppInfo: () => Promise<DesktopAppInfo>;
   checkForUpdates: () => Promise<void>;
+  getUpdateState: () => Promise<DesktopUpdateState>;
+  downloadUpdate: () => Promise<DesktopUpdateState>;
+  installUpdate: () => Promise<DesktopUpdateState>;
+  openReleasePage: () => Promise<void>;
   exportDiagnostics: (client?: unknown) => Promise<void>;
   openLogsDir: () => Promise<void>;
   rendererError: (reason: unknown, fault: unknown) => Promise<void>;
   subscribeUpdateChecking: (callback: (checking: boolean) => void) => () => void;
+  subscribeUpdateState: (callback: (state: DesktopUpdateState) => void) => () => void;
   switchApiEnvironment?: (environment: 'prod' | 'test') => Promise<void>;
   setLocale: (locale: UiLocale) => Promise<void>;
   setTheme: (theme: 'light' | 'dark', themeSource?: 'light' | 'dark' | 'system') => Promise<void>;
@@ -65,6 +71,13 @@ ipcRenderer.on('opentv:update-checking', (_event, value: boolean) => {
   for (const listener of updateListeners) listener(checking);
 });
 
+let latestUpdateState: DesktopUpdateState | undefined;
+const updateStateListeners = new Set<(state: DesktopUpdateState) => void>();
+ipcRenderer.on('sig-dream:update-state', (_event, value: DesktopUpdateState) => {
+  latestUpdateState = value;
+  for (const listener of updateStateListeners) listener(value);
+});
+
 const bridge: OpenTVDesktopBridge = {
   isDesktop: true,
   ...(__OPENTV_TEST_BUILD__ ? {
@@ -79,10 +92,19 @@ const bridge: OpenTVDesktopBridge = {
   openLogsDir: () => ipcRenderer.invoke('opentv:open-logs-dir'),
   rendererError: (reason, fault) => ipcRenderer.invoke('opentv:renderer-error', reason, fault),
   checkForUpdates: () => ipcRenderer.invoke('opentv:check-for-updates'),
+  getUpdateState: () => ipcRenderer.invoke('sig-dream:update-get-state'),
+  downloadUpdate: () => ipcRenderer.invoke('sig-dream:update-download'),
+  installUpdate: () => ipcRenderer.invoke('sig-dream:update-install'),
+  openReleasePage: () => ipcRenderer.invoke('sig-dream:update-open-release'),
   subscribeUpdateChecking(callback) {
     updateListeners.add(callback);
     callback(checking);
     return () => { updateListeners.delete(callback); };
+  },
+  subscribeUpdateState(callback) {
+    updateStateListeners.add(callback);
+    if (latestUpdateState) callback(latestUpdateState);
+    return () => { updateStateListeners.delete(callback); };
   },
   setLocale: locale => ipcRenderer.invoke('opentv:set-locale', locale),
   setTheme: (theme, themeSource) => ipcRenderer.invoke('opentv:set-theme', theme, themeSource),
