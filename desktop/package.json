@@ -3,7 +3,7 @@
   "productName": "sig-dream",
   "desktopName": "sig-dream.desktop",
   "private": true,
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "sig-dream cross-platform Electron desktop shell for macOS, Windows, and Linux.",
   "type": "module",
   "main": "dist/main.mjs",

@@ -63,25 +63,40 @@ interface DockQuote {
   atlasHasApiKey: boolean;
 }
 
-export function useDockCostLabel({
+const CNY_PER_USD = 7.25;
+
+export function formatCostDisplay(costUsd: number, isZh: boolean, prefix = '~'): string {
+  if (!Number.isFinite(costUsd) || costUsd <= 0) return '';
+  const usdStr = `$${costUsd < 0.001 ? Number(costUsd.toPrecision(3)) : costUsd.toFixed(3)}`;
+  if (!isZh) return `${prefix}${usdStr}`;
+  const cny = costUsd * CNY_PER_USD;
+  const cnyStr = `¥${cny < 0.01 ? cny.toFixed(3) : cny.toFixed(2)}`;
+  return `${prefix === '~' ? '预估 ' : ''}${cnyStr} (${usdStr})`;
+}
+
+export function useDockCostEstimate({
   node, canvas, models, modelId, model, promptLength, blocked, catalogReady, atlasHasApiKey,
-}: DockQuote) {
+}: DockQuote): number {
   const cloud = model?.providerKind === 'opendesign-account' || (!model && modelId?.startsWith('opendesign:'));
   const lite = isLiteModelId(modelId ?? '');
   const media = node.type === 'image' || node.type === 'video';
   const online = useMediaEstimate(node, media && cloud && !blocked && catalogReady && !lite ? model : undefined, canvas);
-  if (blocked || node.type === 'editor') return '';
-  if (isLocalCodingAgentModel(modelId, model?.providerId)) return '';
+  if (blocked || node.type === 'editor') return 0;
+  if (isLocalCodingAgentModel(modelId, model?.providerId)) return 0;
   const audio = node.type === 'audio';
-  if (audio && (!promptLength || !model || !canQuoteAudioModel(node.data, model, models))) return '';
-  if (media && !atlasHasApiKey && (!model || model.providerKind === 'atlascloud')) return '';
-  if ((cloud && (!catalogReady || !model)) || (lite && model && !isLiteModelId(model.id))) return '';
+  if (audio && (!promptLength || !model || !canQuoteAudioModel(node.data, model, models))) return 0;
+  if (media && !atlasHasApiKey && (!model || model.providerKind === 'atlascloud')) return 0;
+  if ((cloud && (!catalogReady || !model)) || (lite && model && !isLiteModelId(model.id))) return 0;
   const { durationSec, resolution, batchCount } = node.data;
   const count = Math.max(1, Math.min(4, Math.round(batchCount ?? 1)));
   const unitCost = model
     ? online ?? quoteModelGenerationCostUsd(model, { durationSec, resolution, charCount: promptLength })
     : modelId && computeEstimatedCostUsd(modelId, { durationSec });
-  const cost = unitCost ? unitCost * count : 0;
-  if (cost) return `~$${cost < 0.001 ? Number(cost.toPrecision(3)) : cost.toFixed(3)}`;
-  return '';
+  return unitCost ? unitCost * count : 0;
+}
+
+export function useDockCostLabel(quote: DockQuote & { isZh?: boolean }) {
+  const cost = useDockCostEstimate(quote);
+  if (!cost) return '';
+  return formatCostDisplay(cost, quote.isZh ?? true, '~');
 }

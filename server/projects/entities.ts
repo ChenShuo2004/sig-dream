@@ -231,7 +231,7 @@ ${sourceText}
 
 严格返回 JSON：{"entities":[{"name":"林夜","kind":"character","description":"黑风衣侦探，右眉骨微疤","visualPrompt":"East Asian male detective late 20s, dark trench coat, subtle scar above right eyebrow, damp black hair","voiceId":"Fenrir"}]}`,
       systemPrompt:
-        '你是 OpenDesign TV 影视制片美术总监。只输出合法 JSON 对象，确保 character 的 visualPrompt 精准、可直接用于角色三视图和分镜生成。',
+        '你是 sig-dream 影视制片美术总监。只输出合法 JSON 对象，确保 character 的 visualPrompt 精准、可直接用于角色三视图和分镜生成。',
       responseFormatJson: true,
     });
     extracted = normalizeEntities(extractJsonArrayOrObject(llmRes.text));

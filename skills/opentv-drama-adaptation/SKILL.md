@@ -1,13 +1,13 @@
 ---
 name: opentv-drama-adaptation
-description: Use when a user provides a reference short-drama video, URL (Douyin/Bilibili/YouTube/Xiaohongshu/MP4), or story outline and wants OpenDesign TV to break down its dramatic causality chain, characters, conflict relationships, and pacing hooks, propose concrete adaptation directions, and build an editable OpenDesign TV short-drama production workflow (shared SOP for both Agents and one-click adaptation).
+description: Use when a user provides a reference short-drama video, URL (Douyin/Bilibili/YouTube/Xiaohongshu/MP4), or story outline and wants sig-dream to break down its dramatic causality chain, characters, conflict relationships, and pacing hooks, propose concrete adaptation directions, and build an editable sig-dream short-drama production workflow (shared SOP for both Agents and one-click adaptation).
 ---
 
-# OpenDesign TV Short-Drama Adaptation & Production Director (短剧拉片改编与导演规范)
+# sig-dream Short-Drama Adaptation & Production Director (短剧拉片改编与导演规范)
 
 This skill is the **single source of truth** shared by:
 - **Canvas / MCP Agents** (via `opentv://skills/drama-adaptation`), and
-- **OpenDesign TV One-Click Adaptation Backend** (`server/remake/creative-sop.ts` -> `server/remake/adapt.ts`).
+- **sig-dream One-Click Adaptation Backend** (`server/remake/creative-sop.ts` -> `server/remake/adapt.ts`).
 
 **Core architecture**: Reference adaptation is **not** a separate silo from original short-drama production. It adds one **Breakdown (拉片)** entry step on top of a **shared 4-stage Production SOP (编剧 → 导演 → 制片 → 剪辑审片)**:
 
@@ -36,7 +36,7 @@ Detailed phase manuals (also loaded automatically by the backend prompt composer
    - **`opentv_adapt_analyze`** (`videoUrl`, `filePath`, `sampleId`, or `storyText`) — automatically runs same-source reuse, long-video episode selection, and breakdown SOP, returning `{ analysis, reused }`.
    - **`opentv_adapt_list_sources`** / **`opentv_adapt_get_source`** — inspect persisted read-only sources and existing 1-to-N adaptation runs.
    - **`opentv_adapt_draft_script`** — create a new adaptation version (`runId`) or fork an existing one (`duplicateFromRunId`) using the shared screenwriting & director SOP.
-   - **`opentv_adapt_build_workflow`** — compile a version into a full OpenDesign TV project/canvas with `adaptationMeta` and switch the active MCP project/canvas to it.
+   - **`opentv_adapt_build_workflow`** — compile a version into a full sig-dream project/canvas with `adaptationMeta` and switch the active MCP project/canvas to it.
    - *(Low-level fallback: `opentv_analyze_reference` remains available when extracting raw shots directly into an already-open canvas project.)*
 2. Always inspect actual extracted frames visually (`opendesign:deepseek-v4.1-flash-1214` or host multimodal vision). Never guess plot beats from durations alone.
 3. Identify the dramatic structure (see `references/breakdown-sop.md`):

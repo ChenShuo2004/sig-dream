@@ -134,7 +134,7 @@ export function buildManagedCliPosixShim(options: {
 
   return [
     '#!/usr/bin/env sh',
-    '# Managed by OpenDesign TV — fixed local `opentv` CLI launcher.',
+    '# Managed by sig-dream — fixed local `opentv` CLI launcher.',
     'set -eu',
     ...envLines,
     `exec ${shellQuote(options.nodeCommand)} ${entryArgs.map(shellQuote).join(' ')} "$@"`,

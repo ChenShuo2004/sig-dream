@@ -88,7 +88,7 @@ export const BUILTIN_LOCAL_AGENTS: BuiltinAgentDef[] = [
     defaultModels: ['default', 'deepseek-flash', 'deepseek-v4.1-flash-1214', 'deepseek-v4.1-flash', 'deepseek-v4.1', 'deepseek-chat', 'deepseek-v4-pro'],
     description: 'DeepSeek Harness CLI (`dsh --profile headless`) with Cordis plugin & MCP support.',
     website: 'https://github.com/deepseek-ai/dsh',
-    loginHint: 'Set DEEPSEEK_API_KEY in the environment that launches OpenDesign TV',
+    loginHint: 'Set DEEPSEEK_API_KEY in the environment that launches sig-dream',
   },
   {
     id: 'claude',

@@ -790,7 +790,7 @@ export function buildDshHeadlessArgs(opts: BuildDshHeadlessArgsOptions): string[
 
   const prompt = opts.prompt.trim();
   const taskText =
-    directives.length > 0 ? `[OpenDesign TV Context: ${directives.join(' | ')}]\n${prompt}` : prompt;
+    directives.length > 0 ? `[sig-dream Context: ${directives.join(' | ')}]\n${prompt}` : prompt;
 
   args.push(taskText);
   return args;

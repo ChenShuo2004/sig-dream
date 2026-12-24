@@ -365,8 +365,8 @@ export function formatLocalApiError(error: unknown, isZh: boolean, fallback: str
   const inferred = classifyProviderConnectionError(error);
   if (inferred) {
     return isZh
-      ? '无法连接到本地 OpenDesign TV 服务，请确认服务正在运行后重试。'
-      : 'Cannot reach the local OpenDesign TV server. Make sure it is running and try again.';
+      ? '无法连接到本地 sig-dream 服务，请确认服务正在运行后重试。'
+      : 'Cannot reach the local sig-dream server. Make sure it is running and try again.';
   }
   const msg = error instanceof Error ? sanitizeProviderErrorMessage(error.message) : '';
   return msg || fallback;

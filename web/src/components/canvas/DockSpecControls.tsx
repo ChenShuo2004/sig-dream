@@ -6,6 +6,7 @@ import { Slider } from 'open-design-ui/slider';
 import { getModelPresentation } from '@shared/model-presentation';
 import type { AspectRatio, CanvasNode, ModelDescriptor, NodeTake } from '@shared/types';
 import { RatioGlyph } from './RatioGlyph';
+import { formatCostDisplay } from './useDockCostLabel';
 
 const IMAGE_RATIO_ORDER: ReadonlyArray<string> = [
   '1:1',
@@ -58,6 +59,7 @@ interface SharedSpecProps {
   takes: NodeTake[];
   currentTake: number;
   cost?: number;
+  estimatedCostLabel?: string;
   isRunning: boolean;
   onSelectTake: (index: number) => void;
   allowedAspectRatios: string[];
@@ -83,6 +85,7 @@ export const VideoSpecPopoverContent: React.FC<VideoSpecPopoverProps> = ({
   takes,
   currentTake,
   cost,
+  estimatedCostLabel,
   isRunning,
   onSelectTake,
   allowedAspectRatios,
@@ -143,10 +146,17 @@ export const VideoSpecPopoverContent: React.FC<VideoSpecPopoverProps> = ({
 
       {takeSpecsContent}
 
+      {estimatedCostLabel && (
+        <div className="otv-spec-inline-row">
+          <span className="otv-spec-label">{isZh ? '预估本次花费' : 'Estimated cost'}</span>
+          <span className="otv-spec-value">{estimatedCostLabel}</span>
+        </div>
+      )}
+
       {cost != null && cost > 0 && (
         <div className="otv-spec-inline-row">
-          <span className="otv-spec-label">{isZh ? '当前版本费用' : 'Current take cost'}</span>
-          <span className="otv-spec-value">${cost.toFixed(4)}</span>
+          <span className="otv-spec-label">{isZh ? '当前版本实扣' : 'Current take cost'}</span>
+          <span className="otv-spec-value">{formatCostDisplay(cost, isZh, '')}</span>
         </div>
       )}
 
@@ -218,7 +228,37 @@ export const VideoSpecPopoverContent: React.FC<VideoSpecPopoverProps> = ({
           <div className="otv-spec-section">
             <div className="otv-spec-label-row">
               <span className="otv-spec-label">{isZh ? '视频时长' : 'Duration'}</span>
-              <span className="otv-spec-readout">{activeDur}s</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Button
+                  type="button"
+                  variant="plain"
+                  className="otv-chip"
+                  style={{ minWidth: 24, height: 22, padding: '0 6px' }}
+                  disabled={activeDur <= minDur}
+                  onClick={() => {
+                    const prev = Math.max(minDur, activeDur - 1);
+                    setDurPreview(null);
+                    onUpdateNode({ durationSec: prev });
+                  }}
+                >
+                  −
+                </Button>
+                <span className="otv-spec-readout">{activeDur}s</span>
+                <Button
+                  type="button"
+                  variant="plain"
+                  className="otv-chip"
+                  style={{ minWidth: 24, height: 22, padding: '0 6px' }}
+                  disabled={activeDur >= maxDur}
+                  onClick={() => {
+                    const next = Math.min(maxDur, activeDur + 1);
+                    setDurPreview(null);
+                    onUpdateNode({ durationSec: next });
+                  }}
+                >
+                  +
+                </Button>
+              </span>
             </div>
             {isContiguousRange ? (
               <div className="otv-duration-slider-wrap">
@@ -352,6 +392,7 @@ export const ImageSpecPopoverContent: React.FC<SharedSpecProps> = ({
   takes,
   currentTake,
   cost,
+  estimatedCostLabel,
   isRunning,
   onSelectTake,
   allowedAspectRatios,
@@ -404,10 +445,17 @@ export const ImageSpecPopoverContent: React.FC<SharedSpecProps> = ({
 
       {takeSpecsContent}
 
+      {estimatedCostLabel && (
+        <div className="otv-spec-inline-row">
+          <span className="otv-spec-label">{isZh ? '预估本次花费' : 'Estimated cost'}</span>
+          <span className="otv-spec-value">{estimatedCostLabel}</span>
+        </div>
+      )}
+
       {cost != null && cost > 0 && (
         <div className="otv-spec-inline-row">
-          <span className="otv-spec-label">{isZh ? '当前版本费用' : 'Current take cost'}</span>
-          <span className="otv-spec-value">${cost.toFixed(4)}</span>
+          <span className="otv-spec-label">{isZh ? '当前版本实扣' : 'Current take cost'}</span>
+          <span className="otv-spec-value">{formatCostDisplay(cost, isZh, '')}</span>
         </div>
       )}
 

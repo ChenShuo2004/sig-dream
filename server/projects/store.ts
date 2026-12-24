@@ -6,6 +6,7 @@ import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import {
   type FileHandle,
   copyFile,
+  cp,
   link,
   open,
   lstat,
@@ -22,6 +23,7 @@ import path from 'node:path';
 import lockfile from 'proper-lockfile';
 import type { ProjectAccess } from './source-access.ts';
 import { renameWithRetry } from '../rename-with-retry.ts';
+import { REPO_ROOT } from '../paths.ts';
 import { buildAssetUrl, isExternalAssetUrl, isSubtitlePath } from '../../shared/asset-urls.ts';
 import { canvasPortMode } from '../../shared/canvas-ports.ts';
 import { OFFICIAL_MATERIAL_PRESETS } from '../../shared/material-presets.ts';
@@ -623,9 +625,60 @@ export class ProjectStore {
 
   private metadata = new FileCache<ProjectMetadata>(512);
   private indexes = new FileCache<Record<string, AssetItem>>(64);
+  private builtinMastersSeeded = false;
+
+  private async seedBuiltinMasters(): Promise<void> {
+    if (this.builtinMastersSeeded || this.hosted) return;
+    this.builtinMastersSeeded = true;
+    if (process.env.OPENTV_SKIP_SEED_MASTERS === '1') return;
+    // Skip seeding in ephemeral test temp directories to keep unit tests fast and isolated.
+    const tmpRoot = path.resolve(os.tmpdir());
+    const resolvedProjects = path.resolve(this.projectsRoot);
+    if (resolvedProjects === tmpRoot || resolvedProjects.startsWith(tmpRoot + path.sep)) return;
+
+    const builtins = [
+      { id: 'builtin-master-yangguang', exampleDir: 'master-yangguang' },
+    ];
+    const markerPath = path.join(this.projectsRoot, '.seeded-masters.json');
+    let seeded: string[] = [];
+    try {
+      const raw = JSON.parse(await readFile(markerPath, 'utf-8'));
+      if (Array.isArray(raw)) seeded = raw.filter((v): v is string => typeof v === 'string');
+    } catch {
+      // First run; marker file does not exist yet.
+    }
+    let changed = false;
+    for (const item of builtins) {
+      if (seeded.includes(item.id)) continue;
+      const srcDir = path.join(REPO_ROOT, 'examples', item.exampleDir);
+      if (!existsSync(path.join(srcDir, 'project.json'))) continue;
+      const dstDir = path.join(this.projectsRoot, item.id);
+      try {
+        if (!existsSync(path.join(dstDir, 'project.json'))) {
+          await cp(srcDir, dstDir, { recursive: true, force: false, errorOnExist: false });
+          const pjPath = path.join(dstDir, 'project.json');
+          const meta = JSON.parse(await readFile(pjPath, 'utf-8')) as Record<string, unknown>;
+          meta.rootDir = dstDir;
+          await writeFile(pjPath, JSON.stringify(meta, null, 2), 'utf-8');
+        }
+        seeded.push(item.id);
+        changed = true;
+      } catch {
+        // Best effort: never block listing projects if seeding fails.
+      }
+    }
+    if (changed) {
+      try {
+        await writeFile(markerPath, JSON.stringify(Array.from(new Set(seeded)), null, 2), 'utf-8');
+      } catch {
+        // Best effort.
+      }
+    }
+  }
 
   async listProjects(onSchemaError?: (message: string) => void): Promise<ProjectMetadata[]> {
     await this.ensureRoot();
+    await this.seedBuiltinMasters();
     const entries = await readdir(this.projectsRoot, { withFileTypes: true });
     const projects: ProjectMetadata[] = [];
     const seenIds = new Set<string>();

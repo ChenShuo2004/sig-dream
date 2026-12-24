@@ -39,11 +39,11 @@ export async function archiveEntries(zip: ZipFile) {
         entry.fileName.split('/').some(p => p === '__MACOSX' || p === '.DS_Store')) continue;
     entries.push(entry);
   }
-  if (!entries.length) throw new Error('Invalid OpenDesign TV archive: no files found');
+  if (!entries.length) throw new Error('Invalid sig-dream archive: no files found');
   const prefix = entries.some(e => e.fileName === 'project.json') ? '' : entries[0].fileName.split('/')[0] + '/';
   const files = new Map<string, Entry>();
   for (const entry of entries) {
-    if (!entry.fileName.startsWith(prefix)) throw new Error('Invalid OpenDesign TV archive: missing project.json');
+    if (!entry.fileName.startsWith(prefix)) throw new Error('Invalid sig-dream archive: missing project.json');
     const name = entry.fileName.slice(prefix.length);
     // yauzl rejects absolute paths, backslashes and traversal before decoding.
     // Also reject NTFS streams, ambiguous aliases and special files.

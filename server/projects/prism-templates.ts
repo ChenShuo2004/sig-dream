@@ -177,7 +177,7 @@ export async function loadRepositoryTemplates(
         tags: Array.isArray(raw.tags) ? raw.tags : [],
         builtin: true,
         source: 'repository',
-        author: raw.author ?? 'OpenDesign TV',
+        author: raw.author ?? 'sig-dream',
         badge: raw.badge,
         estCost: raw.estCost,
         nodeCount: raw.nodeCount ?? (Array.isArray(raw.nodes) ? raw.nodes.length : 0),

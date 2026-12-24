@@ -2561,7 +2561,7 @@ export class WorkflowExecutor {
             prompt: combinedPrompt,
             studioFrame: effectiveNode.data.studioReadFrame === true ? upstream.directImagePaths[0] : undefined,
             systemPrompt:
-              '你是 OpenDesign TV 资深影视创意文案，请输出精炼、画面感强的提示词或故事梗概。',
+              '你是 sig-dream 资深影视创意文案，请输出精炼、画面感强的提示词或故事梗概。',
             signal: controller.signal,
           });
           updatePatch.outputText = res.text;
@@ -2642,7 +2642,7 @@ export class WorkflowExecutor {
           providerId: effectiveNode.data.providerId,
           prompt: `请作为 AI 导演把以下剧情拆解为 3 个紧凑、戏剧冲突强烈的分镜，并给出角色一致的英文视觉提示词与中文配音台词：\n\n${combinedPrompt}${refNote}\n\n严格返回 JSON：{"title":"短剧分镜","shots":[{"index":1,"title":"镜头标题","scene":"场景描述","camera":"镜头运动","visualPrompt":"consistent cinematic English prompt","motionPrompt":"dynamic I2V motion prompt","dialogue":"角色台词","durationSec":5}]}`,
           systemPrompt:
-            '你是 OpenDesign TV AI 导演台。只返回严格合法的 JSON 对象，包含 title 和 shots 数组。',
+            '你是 sig-dream AI 导演台。只返回严格合法的 JSON 对象，包含 title 和 shots 数组。',
           responseFormatJson: true,
           signal: controller.signal,
         });

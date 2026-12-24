@@ -729,7 +729,7 @@ export async function renderScultaGlbView(
     const rawErr = (execResult.stderr || execResult.stdout).trim();
     if (/filesystem import disabled in sandboxed mode/i.test(rawErr)) {
       throw new Error(
-        `Rendering external GLB files without a paired .sculta script requires the native Rust \`sculta\` binary (\`cargo install sculta-cli\`). You can also open this GLB in OpenDesign TV's 3D Viewport and capture any camera angle directly.`,
+        `Rendering external GLB files without a paired .sculta script requires the native Rust \`sculta\` binary (\`cargo install sculta-cli\`). You can also open this GLB in sig-dream's 3D Viewport and capture any camera angle directly.`,
       );
     }
     throw new Error(

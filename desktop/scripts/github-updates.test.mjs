@@ -93,3 +93,45 @@ test('GitHub Release updater detects newer release and rejects tampered SHA-256'
   assert.equal(badDl.status, 'error');
   assert.match(badDl.error || '', /SHA-256/);
 });
+
+test('GitHub Release updater falls back to web release page on API 403 rate limit', async () => {
+  const updater = createGithubReleaseUpdater({
+    repo: 'ChenShuo2004/sig-dream',
+    currentVersion: '0.3.5',
+    packaged: true,
+    platform: 'darwin',
+    arch: 'arm64',
+    onStateChange: () => {},
+    stopBeforeInstall: async () => {},
+    quitApp: () => {},
+    openPath: async () => '',
+    openExternal: async () => {},
+    fetchImpl: async (input) => {
+      const url = String(input);
+      if (url.startsWith('https://api.github.com/')) {
+        return new Response('rate limit exceeded', { status: 403 });
+      }
+      if (url === 'https://github.com/ChenShuo2004/sig-dream/releases/latest') {
+        const res = new Response('<html></html>', { status: 200 });
+        Object.defineProperty(res, 'url', {
+          value: 'https://github.com/ChenShuo2004/sig-dream/releases/tag/v0.4.1',
+        });
+        return res;
+      }
+      if (url.includes('/releases/expanded_assets/v0.4.1')) {
+        return new Response(
+          '<a href="/ChenShuo2004/sig-dream/releases/download/v0.4.1/sig-dream-0.4.1-mac-arm64.zip">zip</a>' +
+          '<a href="/ChenShuo2004/sig-dream/releases/download/v0.4.1/SHA256SUMS.txt">sums</a>',
+          { status: 200 },
+        );
+      }
+      return new Response('', { status: 404 });
+    },
+  });
+
+  const checked = await updater.check();
+  assert.equal(checked.status, 'available');
+  assert.equal(checked.latestVersion, '0.4.1');
+  assert.equal(checked.assetName, 'sig-dream-0.4.1-mac-arm64.zip');
+  assert.equal(checked.canAutoInstall, true);
+});

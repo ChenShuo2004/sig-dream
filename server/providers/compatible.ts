@@ -127,18 +127,28 @@ function relayVideoFeatures(model: string, custom?: ModelDescriptor) {
   const modes = custom?.supportedModes?.length
     ? custom.supportedModes
     : ['text-to-video', 'image-to-video', 'first-last-frame', 'reference-to-video'];
+  const isMiniOrFast = /(?:mini|fast|flash|lite)/i.test(model);
+  const supportsLong = /(?:seedance-2\.[56]|magi-2|happywan)/i.test(model);
   const resolutions = /mini/i.test(model) ? ['480p', '720p'] : ['480p', '720p', '1080p'];
+  const maxDuration = supportsLong ? 30 : 15;
+  const durations = Array.from({ length: maxDuration - 4 + 1 }, (_, i) => i + 4);
+  const priceUsdByResolution: Record<string, number> = isMiniOrFast
+    ? { '480p': 0.03, '720p': 0.06, '1080p': 0.1 }
+    : { '480p': 0.05, '720p': 0.1, '1080p': 0.18 };
   return {
     supportedModes: modes,
     supportsFirstLastFrame: custom?.supportsFirstLastFrame ?? modes.includes('first-last-frame'),
     supportsReferenceImages: custom?.supportsReferenceImages ?? modes.includes('reference-to-video'),
     supportsAudioOutput: custom?.supportsAudioOutput ?? true,
+    priceUnit: custom?.priceUnit ?? ('second' as const),
+    priceUsd: custom?.priceUsd ?? priceUsdByResolution['720p'],
+    priceUsdByResolution: custom?.priceUsdByResolution ?? priceUsdByResolution,
     capabilities: {
-      aspectRatios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'],
+      aspectRatios: ['auto', '16:9', '9:16', '1:1', '4:3', '3:4', '21:9'],
       resolutions,
-      durations: [5, 10, 15],
+      durations,
       minDuration: 4,
-      maxDuration: 15,
+      maxDuration,
       defaultDuration: 5,
       defaultResolution: '720p',
       ...custom?.capabilities,

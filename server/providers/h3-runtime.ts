@@ -21,7 +21,7 @@ export async function verifyBundledH3(signal?: AbortSignal) {
     await run('/usr/bin/codesign', ['--verify', '--strict', bundledH3], options);
     return;
   }
-  if (!team) throw new Error('A signed OpenDesign TV build is required for bundled h3.c');
+  if (!team) throw new Error('A signed sig-dream build is required for bundled h3.c');
   await run('/usr/bin/codesign', ['--verify', '--strict', '-R',
     `=anchor apple generic and certificate leaf[subject.OU] = "${team}"`, bundledH3], options);
 }

@@ -26,7 +26,7 @@ export async function importTurnFiles(store: ProjectStore, projectId: string, te
     // Slash commands in prose are not filenames. Quoted paths still validate.
     if (!match[1] && /^\/[\w-]+$/.test(raw)) continue;
     if (store.hosted) {
-      throw new AgentImportError('OpenDesign TV 无法导入服务器本地路径。请上传文件或选择当前项目中的素材。'
+      throw new AgentImportError('sig-dream 无法导入服务器本地路径。请上传文件或选择当前项目中的素材。'
         + ' / Upload the file or select an asset in the current project. Server paths are unavailable.');
     }
     try {

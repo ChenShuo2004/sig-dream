@@ -50,6 +50,7 @@ extraResources:
       - short-drama-neon-rain/final.mp4
       - comic-drama-cyber-changan/thumb-1.webp
       - comic-drama-cyber-changan/final.mp4
+      - master-yangguang/**/*
   - from: ../LICENSE
     to: app-server/LICENSE
   - from: ../NOTICE

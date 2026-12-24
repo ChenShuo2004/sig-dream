@@ -1625,14 +1625,11 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
     : undefined;
   const selectedMode = arkMode ?? node.data.mode;
   const displayedMode = modeOptions.find((mode) => mode.id === selectedMode) ?? modeOptions[0];
-  const followsFirstFrame = arkMode === 'image-to-video' || arkMode === 'first-last-frame';
   const followsSourceVideo = node.type === 'video' && effectiveModel?.capabilities?.supportsOmniReferenceExtend &&
     canonicalizeVideoMode(selectedMode) === 'video-extend';
   const aspectLock = followsSourceVideo
     ? { label: translations.workspace.matchSourceVideo, hint: translations.workspace.sourceVideoRatioHint }
-    : followsFirstFrame
-      ? { label: translations.workspace.matchFirstFrame, hint: translations.workspace.firstFrameRatioHint }
-      : undefined;
+    : undefined;
   const aspectLabel = aspectLock?.label ?? node.data.aspectRatio ?? '9:16';
   const assets = activeProjectId ? projectAssets[activeProjectId] ?? [] : [];
   const filteredRefAssets = useMemo(
@@ -2070,7 +2067,7 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
   const costId = React.useId();
   const costLabel = useDockCostLabel({
     node, canvas, models, modelId, model: effectiveModel, promptLength: billableLength, atlasHasApiKey,
-    blocked: isRunBlocked, catalogReady: nodeModelCheck.catalogState === 'ready',
+    blocked: isRunBlocked, catalogReady: nodeModelCheck.catalogState === 'ready', isZh,
   });
   const resolvedPopoverDirection = popoverDirection ?? (placement === 'top' ? 'down' : 'up');
 
@@ -3770,6 +3767,7 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
                           takes={takes}
                           currentTake={currentTake}
                           cost={cost}
+                          estimatedCostLabel={costLabel}
                           isRunning={isRunning}
                           onSelectTake={handleSelectTake}
                           allowedAspectRatios={allowedAspectRatios}
@@ -3801,6 +3799,7 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
                           takes={takes}
                           currentTake={currentTake}
                           cost={cost}
+                          estimatedCostLabel={costLabel}
                           isRunning={isRunning}
                           onSelectTake={handleSelectTake}
                           allowedAspectRatios={allowedAspectRatios}

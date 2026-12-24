@@ -79,7 +79,7 @@ declare module 'electron' {
 
   export const app: {
     readonly isPackaged: boolean;
-    commandLine: { appendSwitch(name: string, value: string): void };
+    commandLine: { appendSwitch(name: string, value?: string): void };
     getAppMetrics(): Array<{ type: string; memory: { workingSetSize: number } }>;
     setName(name: string): void;
     setAppUserModelId(id: string): void;

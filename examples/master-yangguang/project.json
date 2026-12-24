@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "builtin-master-yangguang",
+  "name": "羊光之下，皆是主角 · 母版",
+  "description": "内置年会电影母版：含 35 张角色与场景参考图、8 段完整分镜成片，打开后点右上角「母版工坊」即可一键替换公司、角色与场景并生成专属版本。",
+  "kind": "short-drama",
+  "rootDir": "",
+  "linkedExternal": false,
+  "aspectRatio": "16:9",
+  "activeCanvasId": "canvas-story-order",
+  "canvases": [
+    {
+      "id": "canvas-story-order",
+      "name": "剧情整理版 · 角色 / 场景 / 8 段视频",
+      "file": "canvases/canvas-story-order.canvas.json",
+      "order": 0,
+      "nodeCount": 44,
+      "updatedAt": "2026-12-24T03:00:00.000Z"
+    }
+  ],
+  "totalCostUsd": 0,
+  "tags": [
+    "内置母版",
+    "年会模板",
+    "16:9",
+    "8段视频"
+  ],
+  "createdAt": "2026-12-19T12:56:26.736Z",
+  "updatedAt": "2026-12-24T03:00:00.000Z",
+  "coverAssetPath": "assets/images/00-05_电影片名震撼登场-dc8d71.webp"
+}

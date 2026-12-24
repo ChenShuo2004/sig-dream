@@ -572,7 +572,7 @@ export async function streamProjectZip(
 async function parseArchiveZip(zip: ZipFile) {
   const fileMap = await archiveEntries(zip);
   const meta = fileMap.get('project.json');
-  if (!meta) throw new Error('Invalid OpenDesign TV archive: missing project.json');
+  if (!meta) throw new Error('Invalid sig-dream archive: missing project.json');
   const parsedMeta = parseProjectFile('project', (await readDocument(zip, meta)).toString('utf8'));
   // Legacy bundles may carry tasks belonging to the exporting account.
   delete parsedMeta.videoOrders;
@@ -828,7 +828,7 @@ async function importCanvas(
     (activeRef ? canvases.get(activeRef.file) : undefined) ??
     [...canvases.values()][0];
   if (!sourceCanvas) {
-    throw new Error('Invalid OpenDesign TV template archive: no canvas found');
+    throw new Error('Invalid sig-dream template archive: no canvas found');
   }
 
   // Copy bundle assets into the target project directory without clobbering existing files.

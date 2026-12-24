@@ -129,29 +129,90 @@ export function createGithubReleaseUpdater(opts: GithubUpdaterOptions) {
     return state;
   };
 
+  async function fetchLatestReleaseViaWeb(): Promise<GithubReleasePayload | undefined> {
+    const latestRes = await fetchFn(`https://github.com/${repo}/releases/latest`, {
+      redirect: 'follow',
+      headers: { 'User-Agent': `sig-dream/${opts.currentVersion}` },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (latestRes.status === 404) return undefined;
+    if (!latestRes.ok) {
+      throw new Error(`检查更新失败（Web HTTP ${latestRes.status}）`);
+    }
+    const finalUrl = latestRes.url || '';
+    const tagMatch = /\/releases\/tag\/([^/?#]+)/i.exec(finalUrl);
+    if (!tagMatch) return undefined;
+    const tag = decodeURIComponent(tagMatch[1]!);
+
+    const assetsRes = await fetchFn(
+      `https://github.com/${repo}/releases/expanded_assets/${encodeURIComponent(tag)}`,
+      {
+        headers: { 'User-Agent': `sig-dream/${opts.currentVersion}` },
+        signal: AbortSignal.timeout(15_000),
+      },
+    );
+    const assets: GithubReleaseAsset[] = [];
+    if (assetsRes.ok) {
+      const html = await assetsRes.text();
+      const seen = new Set<string>();
+      const hrefRe = new RegExp(
+        `href="(\\/${repo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\/releases\\/download\\/[^"]+)"`,
+        'gi',
+      );
+      let m: RegExpExecArray | null;
+      while ((m = hrefRe.exec(html)) !== null) {
+        const relPath = m[1]!;
+        const fullUrl = `https://github.com${relPath}`;
+        const rawName = relPath.split('/').pop() || '';
+        const name = decodeURIComponent(rawName);
+        if (name && !seen.has(name)) {
+          seen.add(name);
+          assets.push({ name, browser_download_url: fullUrl });
+        }
+      }
+    }
+    return {
+      tag_name: tag,
+      name: `sig-dream ${tag}`,
+      html_url: `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`,
+      assets,
+    };
+  }
+
+  async function fetchLatestRelease(): Promise<GithubReleasePayload | undefined> {
+    const res = await fetchFn(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': `sig-dream/${opts.currentVersion}`,
+      },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.status === 404) return undefined;
+    if (res.ok) {
+      return (await res.json()) as GithubReleasePayload;
+    }
+    // Unauthenticated GitHub API requests on shared/proxy IPs frequently hit 403/429 rate limits;
+    // fall back to github.com/releases/latest + expanded_assets which has no API quota limit.
+    if (res.status === 403 || res.status === 429) {
+      opts.logger?.warn?.(`GitHub API rate-limited (HTTP ${res.status}); falling back to web release page.`);
+      return fetchLatestReleaseViaWeb();
+    }
+    throw new Error(`检查更新失败（HTTP ${res.status}）`);
+  }
+
   async function check(): Promise<DesktopUpdateState> {
     if (inFlightCheck) return inFlightCheck;
     if (state.status === 'downloading' || state.status === 'installing') return state;
     inFlightCheck = (async () => {
       emit({ status: 'checking', error: undefined });
       try {
-        const res = await fetchFn(`https://api.github.com/repos/${repo}/releases/latest`, {
-          headers: {
-            Accept: 'application/vnd.github+json',
-            'User-Agent': `sig-dream/${opts.currentVersion}`,
-          },
-          signal: AbortSignal.timeout(15_000),
-        });
-        if (res.status === 404) {
+        const release = await fetchLatestRelease();
+        if (!release) {
           return emit({
             status: 'up-to-date',
             checkedAt: new Date().toISOString(),
           });
         }
-        if (!res.ok) {
-          throw new Error(`检查更新失败（HTTP ${res.status}）`);
-        }
-        const release = (await res.json()) as GithubReleasePayload;
         const latest = normalizeReleaseVersion(release.tag_name);
         if (!latest || release.draft || release.prerelease) {
           return emit({

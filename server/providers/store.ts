@@ -1131,9 +1131,8 @@ export class ProviderService {
       const existingList = writableProviders(cfg, defaults);
       const idx = existingList.findIndex((p) => p.id === id);
       const stored = existingList[idx];
-      if (hasEncryptedKey(stored) && !this.secrets) {
-        throw new Error('Edit protected API keys in OpenTV Desktop or use a separate CLI configuration.');
-      }
+      // When OS keychain safeStorage is disabled (e.g. ad-hoc signed macOS builds), allow
+      // saving a fresh apiKey or updating/clearing legacy encryptedApiKey records cleanly.
       const prev = stored ? withDefaultKey(stored, fallback) : fallback;
       if (input.createOnly && prev) {
         throw new Error('Cannot add a duplicate provider. Choose a different name. 供应商已存在，请换一个名称。');
@@ -1183,7 +1182,7 @@ export class ProviderService {
         updatedAt: new Date().toISOString(),
       };
 
-      if (hasEncryptedKey(stored) && input.apiKey === undefined) {
+      if (hasEncryptedKey(stored) && input.apiKey === undefined && this.secrets) {
         existingList[idx] = { ...stored, ...next };
       } else if (idx >= 0) existingList[idx] = next;
       else existingList.push(next);
@@ -1200,9 +1199,6 @@ export class ProviderService {
     let removed = false;
     await this.writeConfigFile((cfg) => {
       const existingList = writableProviders(cfg, buildDefaultProviders());
-      if (!this.secrets && existingList.some(p => p.id === id && hasEncryptedKey(p))) {
-        throw new Error('Delete protected providers in OpenTV Desktop.');
-      }
       const filtered = existingList.filter((p) => p.id !== id);
       removed = filtered.length !== existingList.length;
       return { ...cfg, providers: filtered };

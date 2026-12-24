@@ -1,9 +1,9 @@
 ---
 name: opentv-short-drama
-description: End-to-end 9:16 vertical AI short drama (短剧) production playbook for OpenDesign TV: premise -> entity extraction & consistency lock -> character sheet -> keyframes -> H3/HappyWan/lipsync/extend clips -> multi-speaker TTS/BGM -> FFmpeg + SRT final.mp4.
+description: End-to-end 9:16 vertical AI short drama (短剧) production playbook for sig-dream: premise -> entity extraction & consistency lock -> character sheet -> keyframes -> H3/HappyWan/lipsync/extend clips -> multi-speaker TTS/BGM -> FFmpeg + SRT final.mp4.
 ---
 
-# OpenDesign TV Short Drama (9:16 竖屏短剧) Playbook
+# sig-dream Short Drama (9:16 竖屏短剧) Playbook
 
 Use this playbook whenever the user asks to produce a live-action style or cinematic vertical short drama (`aspectRatio: '9:16'`, target resolution `1080x1920` or `720x1280`).
 
@@ -11,7 +11,7 @@ Use this playbook whenever the user asks to produce a live-action style or cinem
 
 **Always call `opentv_list_models` first and pick ONLY models with `available: true`.**
 
-- **OpenDesign Account (signed in, no BYOK API keys)**: use `available: true` `opendesign:*` models (e.g. `opendesign:nano-banana-3`, `opendesign:happywan`, `opendesign:magi-2`, OpenDesign TTS), or **omit `model`** when adding nodes so OpenDesign TV automatically binds the signed-in OpenDesign channel per modality/mode. Do NOT hardcode unconfigured AtlasCloud model IDs.
+- **OpenDesign Account (signed in, no BYOK API keys)**: use `available: true` `opendesign:*` models (e.g. `opendesign:nano-banana-3`, `opendesign:happywan`, `opendesign:magi-2`, OpenDesign TTS), or **omit `model`** when adding nodes so sig-dream automatically binds the signed-in OpenDesign channel per modality/mode. Do NOT hardcode unconfigured AtlasCloud model IDs.
 - **AtlasCloud BYOK (configured, `available: true`)**: use the 1/10-cost & specialty stack below:
 
 | Stage | Recommended BYOK Model (`budget-10x`) | Standard / Flagship Alternative | Notes |

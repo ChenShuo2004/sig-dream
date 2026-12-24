@@ -149,7 +149,7 @@ export function mcpServerInfo() {
 }
 
 export const OPENTV_MCP_INSTRUCTIONS =
-  'OpenDesign TV Headless MCP server for local-first AI short dramas, motion comics, reference-drama adaptation, and infinite-canvas video workflows. Call opentv_doctor to inspect local readiness, read opentv://skills/director for canvas orchestration or opentv://skills/drama-adaptation when breaking down a reference video/URL for adaptation, use opentv_adapt_analyze / opentv_adapt_list_sources / opentv_adapt_get_source / opentv_adapt_draft_script / opentv_adapt_build_workflow for reusable 1-to-N short-drama adaptation shared with the /remake UI, import local files in one step with opentv_import_asset, track jobs with opentv_get_job/opentv_list_jobs, and verify outputs with opentv_inspect_media.';
+  'sig-dream Headless MCP server for local-first AI short dramas, motion comics, reference-drama adaptation, and infinite-canvas video workflows. Call opentv_doctor to inspect local readiness, read opentv://skills/director for canvas orchestration or opentv://skills/drama-adaptation when breaking down a reference video/URL for adaptation, use opentv_adapt_analyze / opentv_adapt_list_sources / opentv_adapt_get_source / opentv_adapt_draft_script / opentv_adapt_build_workflow for reusable 1-to-N short-drama adaptation shared with the /remake UI, import local files in one step with opentv_import_asset, track jobs with opentv_get_job/opentv_list_jobs, and verify outputs with opentv_inspect_media.';
 
 export interface McpSessionState {
   currentProjectId?: string;
@@ -377,15 +377,15 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
   {
     uri: 'opentv://skills/director',
     name: 'opentv-director',
-    title: 'OpenDesign TV Director Playbook',
-    description: 'How coding agents operate an OpenDesign TV local folder & MCP tools to build infinite-canvas video workflows.',
+    title: 'sig-dream Director Playbook',
+    description: 'How coding agents operate an sig-dream local folder & MCP tools to build infinite-canvas video workflows.',
     mimeType: 'text/markdown',
     read: () => readSkillMarkdown('opentv-director'),
   },
   {
     uri: 'opentv://skills/short-drama',
     name: 'opentv-short-drama',
-    title: 'OpenDesign TV Short Drama Playbook',
+    title: 'sig-dream Short Drama Playbook',
     description: 'End-to-end 9:16 vertical short drama production playbook (script -> keyframes -> H3/HappyWan -> TTS/BGM -> FFmpeg).',
     mimeType: 'text/markdown',
     read: () => readSkillMarkdown('opentv-short-drama'),
@@ -393,7 +393,7 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
   {
     uri: 'opentv://skills/comic-drama',
     name: 'opentv-comic-drama',
-    title: 'OpenDesign TV Motion Comic Playbook',
+    title: 'sig-dream Motion Comic Playbook',
     description: 'End-to-end motion comic (漫剧) production playbook (novel -> character sheet -> panels -> motion video -> FFmpeg).',
     mimeType: 'text/markdown',
     read: () => readSkillMarkdown('opentv-comic-drama'),
@@ -401,7 +401,7 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
   {
     uri: 'opentv://skills/sculta-3d',
     name: 'opentv-3d-sculta',
-    title: 'OpenDesign TV 3D Blocking with Sculta (Pure-Rust 3D Engine)',
+    title: 'sig-dream 3D Blocking with Sculta (Pure-Rust 3D Engine)',
     description: 'How to model parametric 3D scenes & props with Sculta-Pipe and wire multi-view renders into HappyWan/Magi2/H3 workflows.',
     mimeType: 'text/markdown',
     read: () => readSkillMarkdown('opentv-3d-sculta'),
@@ -409,8 +409,8 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
   {
     uri: 'opentv://skills/drama-adaptation',
     name: 'opentv-drama-adaptation',
-    title: 'OpenDesign TV Short-Drama Adaptation Playbook',
-    description: 'Reference video/link breakdown -> characters & power relationships -> 3 adaptation proposals -> autonomous OpenDesign TV canvas workflow authoring.',
+    title: 'sig-dream Short-Drama Adaptation Playbook',
+    description: 'Reference video/link breakdown -> characters & power relationships -> 3 adaptation proposals -> autonomous sig-dream canvas workflow authoring.',
     mimeType: 'text/markdown',
     read: async () => {
       // MCP clients cannot follow relative filesystem links inside SKILL.md.
@@ -422,8 +422,8 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
   {
     uri: 'opentv://project/current/canvas',
     name: 'current-canvas',
-    title: 'Current OpenDesign TV Project Canvas',
-    description: 'Live JSON snapshot of the active or most recently updated OpenDesign TV project and its active canvas.',
+    title: 'Current sig-dream Project Canvas',
+    description: 'Live JSON snapshot of the active or most recently updated sig-dream project and its active canvas.',
     mimeType: 'application/json',
     read: async (deps) => withProjectAccess(deps, async () => {
       const projectId = deps.state?.currentProjectId;
@@ -444,7 +444,7 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
           {
             project: null,
             canvas: null,
-            message: 'No OpenDesign TV projects exist yet. Call opentv_create_project or opentv_open_project.',
+            message: 'No sig-dream projects exist yet. Call opentv_create_project or opentv_open_project.',
           },
           null,
           2,
@@ -1039,7 +1039,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
     name: 'opentv_doctor',
     title: 'Headless Environment & Runtime Doctor',
     description:
-      'Inspect OpenDesign TV local workspace readiness, live Studio runtime state, FFmpeg/FFprobe availability, configured providers (redacted), and MCP capabilities.',
+      'Inspect sig-dream local workspace readiness, live Studio runtime state, FFmpeg/FFprobe availability, configured providers (redacted), and MCP capabilities.',
     readOnlyHint: true,
     inputShape: {
       includeModelsSummary: z.boolean().optional(),
@@ -1141,7 +1141,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
   {
     name: 'opentv_list_projects',
     title: 'List Projects',
-    description: 'List all local and linked OpenDesign TV projects with metadata, active canvas ID, and total cost.',
+    description: 'List all local and linked sig-dream projects with metadata, active canvas ID, and total cost.',
     readOnlyHint: true,
     inputShape: {
       limit: z.number().int().positive().max(200).optional(),
@@ -1158,7 +1158,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
   {
     name: 'opentv_create_project',
     title: 'Create Project',
-    description: 'Create a new OpenDesign TV local-folder project (or initialize and link an existing local folder via rootDir).',
+    description: 'Create a new sig-dream local-folder project (or initialize and link an existing local folder via rootDir).',
     inputShape: {
       name: z.string().min(1),
       kind: z.enum(['short-drama', 'comic-drama', 'video', 'custom']).optional(),
@@ -1306,7 +1306,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
   {
     name: 'opentv_list_canvases',
     title: 'List Canvases',
-    description: 'List all multi-canvas tabs in an OpenDesign TV project.',
+    description: 'List all multi-canvas tabs in an sig-dream project.',
     readOnlyHint: true,
     inputShape: {
       projectId: z.string().min(1),
@@ -1322,7 +1322,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
   {
     name: 'opentv_create_canvas',
     title: 'Create Canvas',
-    description: 'Create a new canvas tab inside an OpenDesign TV project.',
+    description: 'Create a new canvas tab inside an sig-dream project.',
     inputShape: {
       projectId: z.string().min(1),
       name: z.string().optional(),
@@ -2971,7 +2971,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
     name: 'opentv_instantiate_template',
     title: 'Instantiate Workflow Template',
     description:
-      'Create a new OpenDesign TV project (or a new canvas tab inside an existing projectId) from a WorkflowTemplate.',
+      'Create a new sig-dream project (or a new canvas tab inside an existing projectId) from a WorkflowTemplate.',
     inputShape: {
       templateId: z.string().min(1),
       projectId: z.string().optional(),
@@ -3240,20 +3240,20 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
   },
   {
     name: 'opentv_open_preview',
-    title: 'Open OpenDesign TV Studio Preview',
+    title: 'Open sig-dream Studio Preview',
     description:
-      'Focus or open an OpenDesign TV Studio project canvas or view for external coding agents without a built-in split panel (e.g. Codex, Claude Code, OpenCode). If an OpenDesign TV browser tab is already connected via SSE, navigates it in place; otherwise launches the default OS browser (unless openBrowser=false or running inside DeepSeek Harness, where opentv_dsh_open_panel should be used instead). Always returns studioUrl.',
+      'Focus or open an sig-dream Studio project canvas or view for external coding agents without a built-in split panel (e.g. Codex, Claude Code, OpenCode). If an sig-dream browser tab is already connected via SSE, navigates it in place; otherwise launches the default OS browser (unless openBrowser=false or running inside DeepSeek Harness, where opentv_dsh_open_panel should be used instead). Always returns studioUrl.',
     inputShape: {
-      projectId: z.string().optional().describe('OpenDesign TV project ID to preview on the infinite canvas.'),
+      projectId: z.string().optional().describe('sig-dream project ID to preview on the infinite canvas.'),
       canvasId: z.string().optional().describe('Optional canvas ID within the project.'),
       view: z
         .enum(['canvas', 'projects', 'assets', 'plugins', 'featured', 'settings', 'home'])
         .optional()
-        .describe('Target OpenDesign TV view when projectId is omitted (defaults to "home").'),
+        .describe('Target sig-dream view when projectId is omitted (defaults to "home").'),
       openBrowser: z
         .boolean()
         .optional()
-        .describe('When no active OpenDesign TV browser tab is connected, open the default OS browser (default: true).'),
+        .describe('When no active sig-dream browser tab is connected, open the default OS browser (default: true).'),
     },
     handler: async (args) => {
       const projectId = args.projectId?.trim() || undefined;
@@ -3915,8 +3915,8 @@ export function createOpenTvMcpServer(deps: McpDeps, beforeTool?: () => Promise<
       },
     }),
     {
-      title: 'OpenDesign TV Skill Playbooks',
-      description: 'Dynamic OpenDesign TV skill playbooks (SKILL.md) enabled in the Skill Marketplace.',
+      title: 'sig-dream Skill Playbooks',
+      description: 'Dynamic sig-dream skill playbooks (SKILL.md) enabled in the Skill Marketplace.',
       mimeType: 'text/markdown',
     },
     async (uri) => {

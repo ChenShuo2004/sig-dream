@@ -65,12 +65,12 @@ export function validateStdioTransport(
   config: { enabled?: boolean; transport?: Partial<StdioMcpTransportConfig> } | Partial<StdioMcpTransportConfig> | null | undefined,
 ): StdioMcpTransportConfig {
   if (!config) {
-    throw Object.assign(new Error('OpenDesign TV MCP is not configured.'), {
+    throw Object.assign(new Error('sig-dream MCP is not configured.'), {
       code: 'MCP_NOT_REGISTERED',
     });
   }
   if ('enabled' in config && config.enabled === false) {
-    throw Object.assign(new Error('OpenDesign TV MCP is disabled in this host configuration.'), {
+    throw Object.assign(new Error('sig-dream MCP is disabled in this host configuration.'), {
       code: 'MCP_DISABLED',
     });
   }
@@ -267,7 +267,7 @@ export async function checkStdioMcpTransport(
       if (tools.length < minTools || !REQUIRED_CORE_TOOLS.every((name) => tools.includes(name))) {
         fail(
           'MCP_TOOLS_MISMATCH',
-          `Expected >= ${minTools} OpenDesign TV MCP tools including core tools, got ${tools.length}.`,
+          `Expected >= ${minTools} sig-dream MCP tools including core tools, got ${tools.length}.`,
         );
         return;
       }
@@ -523,7 +523,7 @@ export async function checkHttpMcpEndpoint(
     if (tools.length < minTools || !REQUIRED_CORE_TOOLS.every((name) => tools.includes(name))) {
       return fail(
         'MCP_TOOLS_MISMATCH',
-        `Expected >= ${minTools} OpenDesign TV MCP tools, got ${tools.length}.`,
+        `Expected >= ${minTools} sig-dream MCP tools, got ${tools.length}.`,
       );
     }
     if (resourcesJson.error) {

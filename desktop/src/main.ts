@@ -81,6 +81,9 @@ function resolveProjectsDir(): string {
 
 // SSE and video ranges can occupy all six HTTP/1.1 slots on the app origin.
 app.commandLine.appendSwitch('ignore-connections-limit', '127.0.0.1,localhost');
+// Ad-hoc signed macOS builds change CDHash on every rebuild/update, which makes
+// macOS Keychain prompt for the login password on every launch/upgrade.
+if (platform === 'darwin') app.commandLine.appendSwitch('use-mock-keychain');
 const initialArgs = process.argv.slice(1);
 const toastLaunch = platform === 'win32' ? toastRequest(initialArgs) : undefined;
 const singleLock = toastLaunch ? app.requestSingleInstanceLock(toastLaunch) : app.requestSingleInstanceLock();
@@ -169,7 +172,9 @@ const diagnostics = startDiagnostics({
 });
 const sidecar: DesktopSidecarManager = new DesktopSidecarManager({
   diagnostics: diagnostics.sidecar,
-  storage: safeStorage,
+  // Ad-hoc signed macOS builds use mock keychain (no OS Keychain popups), so disable
+  // Electron safeStorage IPC on macOS and let the sidecar use private 0600 config files.
+  storage: platform === 'darwin' ? undefined : safeStorage,
   cacheDir,
   onSpawn: () => timing.mark('sidecar_spawn'),
   resolveProxy: async url => {
