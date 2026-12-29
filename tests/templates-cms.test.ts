@@ -66,6 +66,25 @@ describe('OpenDesign TV Template CMS + Storage Guardrails', () => {
     assert.ok(templates.total >= 4, `Expected >= 4 starter templates, got ${templates.total}`);
   });
 
+  it('creates the offline Xiangguang workflow with its original clip lengths and editor inputs', async () => {
+    const root = await makeTempDir('opentv-xiangguang-');
+    const templates = new TemplateStore(path.join(root, 'templates.json'), { env: 'off' });
+    const projects = new ProjectStore(path.join(root, 'projects'));
+    await projects.ensureRoot();
+    const id = 'tpl-xiangguang-2027-2d-16x9';
+    const { project, canvas } = await templates.instantiateProject(projects, id);
+    assert.equal(project.kind, 'video');
+    assert.equal(project.aspectRatio, '16:9');
+    assert.equal(project.sourceTemplateId, id);
+    const clips = canvas.nodes.filter(node => node.type === 'video');
+    assert.deepEqual(clips.map(node => node.data.durationSec), [12, 5, 5, 15, 15, 15]);
+    const editor = canvas.nodes.find(node => node.type === 'editor');
+    assert.ok(editor);
+    assert.equal(canvas.edges.length, 19);
+    assert.deepEqual(canvas.edges.filter(edge => edge.target === editor.id).map(edge => edge.source),
+      clips.map(node => node.id));
+  });
+
   it('rejects >1 MiB ordinary Git blobs in checkRepositoryStorage', async () => {
     const repo = await makeTempDir('opentv-storage-guard-');
     await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });

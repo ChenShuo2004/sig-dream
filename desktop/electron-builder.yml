@@ -37,6 +37,10 @@ extraResources:
     to: app-server
   - from: ../skills
     to: app-server/skills
+  - from: ../templates
+    to: app-server/templates
+    filter:
+      - workflows/tpl-xiangguang-2027-2d-16x9/template.json
   - from: ../scripts/local-h3
     to: app-server/scripts/local-h3
     filter: [doctor-h3.mjs, fl2va.json, weights.mjs]

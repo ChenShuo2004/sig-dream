@@ -1,0 +1,414 @@
+{
+  "id": "tpl-xiangguang-2027-2d-16x9",
+  "name": "向光而行 · 2027 剧场版2D治愈年会母版",
+  "description": "新海诚式2D治愈剧场版画风，彻底去掉职业定格梗与尾帧强耦合：支持「1领衔+2~5成员」弹性槽位、M2游戏选人界面单人独立出场、M3左卡右画里程碑积木与M6烟花定版，6模块全部可独立逐段生产。",
+  "category": "commercial",
+  "kind": "video",
+  "aspectRatio": "16:9",
+  "author": "有温度 AI",
+  "badge": "2027年会母版",
+  "estCost": "按模块逐段计费",
+  "posterGradient": "linear-gradient(135deg, #1b2845 0%, #4b3869 52%, #e07a5f 100%)",
+  "posterAccent": "#f6bd60",
+  "posterTag": "2D治愈剧场版",
+  "tags": [
+    "2027年会",
+    "新海诚2D",
+    "游戏选人出场",
+    "模块化独立生产",
+    "MAGI-2"
+  ],
+  "i18n": {
+    "en-US": {
+      "name": "Toward the Light · 2027 2D Anime Gala Master",
+      "description": "Makoto Shinkai-inspired 2D theatrical gala template with decoupled lead + 2-5 member slots, game character-select entrances, modular milestone cards, and zero tail-frame coupling.",
+      "badge": "2027 Gala",
+      "posterTag": "2D ANIME GALA",
+      "tags": [
+        "gala",
+        "2d-anime",
+        "modular",
+        "magi-2"
+      ]
+    }
+  },
+  "createdAt": "2026-12-24T00:00:00.000Z",
+  "nodes": [
+    {
+      "id": "xg-role-lead-daily",
+      "type": "image",
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "data": {
+        "label": "角色·领衔人（日常态）",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，新海诚式通透光影，严格依据领衔人授权照锁定五官、发型与气质。纯净浅暖灰背景，横向三视图（正面、四分之三侧身、背面），现代商务休闲装，柔和暖阳轮廓光。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-role-lead-gala",
+      "type": "image",
+      "position": {
+        "x": 80,
+        "y": 320
+      },
+      "data": {
+        "label": "角色·领衔人（礼服态）",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，严格保持领衔人五官与体型一致。纯净浅暖灰背景，横向三视图，深蓝/暖黑高定年会礼服点缀暗金细节，从容微笑。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-role-m1-daily",
+      "type": "image",
+      "position": {
+        "x": 80,
+        "y": 560
+      },
+      "data": {
+        "label": "角色·成员1（日常态）",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，严格依据成员1授权照锁定五官、发型与配饰。纯净浅暖灰背景，横向三视图，现代都市日常穿搭（米白/藏青/暖驼协调色系），自然自信微笑。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-role-m2-daily",
+      "type": "image",
+      "position": {
+        "x": 80,
+        "y": 800
+      },
+      "data": {
+        "label": "角色·成员2（日常态）",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，严格依据成员2授权照锁定五官、发型与配饰。纯净浅暖灰背景，横向三视图，现代都市日常穿搭，自然自信微笑。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-bg-dawn",
+      "type": "image",
+      "position": {
+        "x": 520,
+        "y": 80
+      },
+      "data": {
+        "label": "空景·M1破晓城市天际线",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，新海诚式通透光影。16:9空景无人，高楼落地窗望出的清晨破晓城市天际线，积云被第一缕金橙晨光穿透，丁达尔光束漫射，上方留出开阔天空字区。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-bg-select",
+      "type": "image",
+      "position": {
+        "x": 520,
+        "y": 320
+      },
+      "data": {
+        "label": "空景·M2游戏选人观景台",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，16:9空景无人。高空玻璃观景台黄昏蓝调时刻，背景是虚化的璀璨城市天际线与晚霞余晖，细微金色光尘飘浮，中景居中偏右留出单人主光位。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-bg-milestone",
+      "type": "image",
+      "position": {
+        "x": 520,
+        "y": 560
+      },
+      "data": {
+        "label": "空景·M3左空右实夕阳天台",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，16:9空景无人，严格左空右实构图：左侧40%为干净虚化的蓝金黄昏天空散景（预留后期里程碑信息卡），右侧60%为金色夕阳洒落的开放式天台露台与玻璃办公区。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-bg-fireworks",
+      "type": "image",
+      "position": {
+        "x": 520,
+        "y": 800
+      },
+      "data": {
+        "label": "空景·M5/M6江畔烟花露台",
+        "nodeType": "image",
+        "status": "idle",
+        "model": "doubao-seedream-5-5",
+        "aspectRatio": "16:9",
+        "prompt": "日本剧场版2D治愈动画电影风格，16:9空景无人。高空滨江观景露台夜景，下方三分之一为暖灯木质露台与玻璃栏杆，上方三分之二为深邃星空与远空金红烟花，中央上方预留开阔星空Logo区。无文字，无水印。",
+        "providerId": "libtv",
+        "studioChannel": "libtv"
+      }
+    },
+    {
+      "id": "xg-vid-m1",
+      "type": "video",
+      "position": {
+        "x": 1060,
+        "y": 80
+      },
+      "data": {
+        "label": "M1·破晓立意（12s独立）",
+        "nodeType": "video",
+        "status": "idle",
+        "model": "magi-2",
+        "aspectRatio": "16:9",
+        "durationSec": 12,
+        "prompt": "16:9新海诚式2D治愈剧场版动画。0-4秒航拍破晓城市天际线金光穿云；4-8秒切入落地窗，领衔人推窗迎风侧脸被晨光照亮；8-12秒抬头微笑望向云海。柔和钢琴前奏与温和旁白：“这一年，世界变化很快，但总有一群人，选择迎光而上。”【限制】禁止3D黏土风、禁止画面内文字水印Logo。",
+        "providerId": "libtv",
+        "studioChannel": "libtv",
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "xg-vid-m2-lead",
+      "type": "video",
+      "position": {
+        "x": 1060,
+        "y": 320
+      },
+      "data": {
+        "label": "M2-0·游戏选人出场（领衔5s独立）",
+        "nodeType": "video",
+        "status": "idle",
+        "model": "magi-2",
+        "aspectRatio": "16:9",
+        "durationSec": 5,
+        "prompt": "16:9新海诚式2D治愈剧场版动画，游戏角色选人界面演出感。0-1秒领衔人在蓝调观景台微暗静态待机；1-1.5秒暖金逆光横扫点亮全身、金色光粒迸发、镜头利落推近（清脆光标锁定音效“咔哒”）；1.5-5秒领衔人抬眼微笑潇洒理衣领，晚风吹动发丝，轻快燃向鼓点切入。【限制】严禁画面内出现文字、UI框或岗位标签，禁止3D黏土风。",
+        "providerId": "libtv",
+        "studioChannel": "libtv",
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "xg-vid-m2-m1",
+      "type": "video",
+      "position": {
+        "x": 1060,
+        "y": 520
+      },
+      "data": {
+        "label": "M2-1·游戏选人出场（成员1·5s独立）",
+        "nodeType": "video",
+        "status": "idle",
+        "model": "magi-2",
+        "aspectRatio": "16:9",
+        "durationSec": 5,
+        "prompt": "16:9新海诚式2D治愈剧场版动画，游戏角色选人界面演出感。0-1秒成员1侧身望向晚霞静态待机；1-1.5秒金色逆光扫过全身、镜头快速推近并响起清脆锁定音效；1.5-5秒成员1轻快转身回眸、元气挥手微笑，发丝衣角随风扬起。【限制】严禁画面内出现文字、UI框或岗位标签，禁止3D黏土风。",
+        "providerId": "libtv",
+        "studioChannel": "libtv",
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "xg-vid-m3-1",
+      "type": "video",
+      "position": {
+        "x": 1060,
+        "y": 720
+      },
+      "data": {
+        "label": "M3-1·年度高光左卡右画（15s独立可叠加）",
+        "nodeType": "video",
+        "status": "idle",
+        "model": "magi-2",
+        "aspectRatio": "16:9",
+        "durationSec": 15,
+        "prompt": "16:9新海诚式2D治愈剧场版动画。严格保持左侧40%干净蓝金天空留白（不遮挡），所有人物活动在右侧60%夕阳天台露台：团队伙伴热烈讨论、迎来突破惊喜击掌大笑、最后并肩举起咖啡杯望向落日。明快弦乐与轻笑声。【限制】禁止画面内生成文字数字图表水印，禁止人物遮挡左侧40%留白。",
+        "providerId": "libtv",
+        "studioChannel": "libtv",
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "xg-vid-m5",
+      "type": "video",
+      "position": {
+        "x": 1060,
+        "y": 920
+      },
+      "data": {
+        "label": "M5·领衔走心寄语（15s独立）",
+        "nodeType": "video",
+        "status": "idle",
+        "model": "magi-2",
+        "aspectRatio": "16:9",
+        "durationSec": 15,
+        "prompt": "16:9新海诚式2D治愈剧场版动画。江畔夜景露台中近景缓慢推镜，领衔人身穿礼服面向镜头温暖真诚开口，配乐下潜为轻柔钢琴，原声口型同步说出：“这一年，谢谢每一位并肩前行的伙伴。因为有你们，再难的路都有光。2027，我们继续一起，向光而行！”【限制】禁止画面内字幕水印，禁止3D风格与面部闪烁。",
+        "providerId": "libtv",
+        "studioChannel": "libtv",
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "xg-vid-m6",
+      "type": "video",
+      "position": {
+        "x": 1060,
+        "y": 1120
+      },
+      "data": {
+        "label": "M6·烟花定版（15s独立）",
+        "nodeType": "video",
+        "status": "idle",
+        "model": "magi-2",
+        "aspectRatio": "16:9",
+        "durationSec": 15,
+        "prompt": "16:9新海诚式2D治愈剧场版动画。全员身穿礼服站在江畔露台并肩举杯欢呼，夜空绽放金色与绯红巨型烟花；10-15秒镜头拉远上摇，团队剪影退居下方三分之一，上方三分之二定格在开阔星空与烟花余韵中，为后期Logo与2027主题字留出干净视觉中心。【限制】严禁在画面中生成任何文字、数字2027或Logo。",
+        "providerId": "libtv",
+        "studioChannel": "libtv",
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "xg-editor",
+      "type": "editor",
+      "position": {
+        "x": 1640,
+        "y": 560
+      },
+      "data": {
+        "label": "向光而行·成片合成器（叠层+剪映母版）",
+        "nodeType": "editor",
+        "status": "idle",
+        "aspectRatio": "16:9",
+        "resolution": "1080p"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "xge-1",
+      "source": "xg-bg-dawn",
+      "target": "xg-vid-m1"
+    },
+    {
+      "id": "xge-2",
+      "source": "xg-role-lead-daily",
+      "target": "xg-vid-m1"
+    },
+    {
+      "id": "xge-3",
+      "source": "xg-bg-select",
+      "target": "xg-vid-m2-lead"
+    },
+    {
+      "id": "xge-4",
+      "source": "xg-role-lead-daily",
+      "target": "xg-vid-m2-lead"
+    },
+    {
+      "id": "xge-5",
+      "source": "xg-bg-select",
+      "target": "xg-vid-m2-m1"
+    },
+    {
+      "id": "xge-6",
+      "source": "xg-role-m1-daily",
+      "target": "xg-vid-m2-m1"
+    },
+    {
+      "id": "xge-7",
+      "source": "xg-bg-milestone",
+      "target": "xg-vid-m3-1"
+    },
+    {
+      "id": "xge-8",
+      "source": "xg-role-m1-daily",
+      "target": "xg-vid-m3-1"
+    },
+    {
+      "id": "xge-9",
+      "source": "xg-role-m2-daily",
+      "target": "xg-vid-m3-1"
+    },
+    {
+      "id": "xge-10",
+      "source": "xg-bg-fireworks",
+      "target": "xg-vid-m5"
+    },
+    {
+      "id": "xge-11",
+      "source": "xg-role-lead-gala",
+      "target": "xg-vid-m5"
+    },
+    {
+      "id": "xge-12",
+      "source": "xg-bg-fireworks",
+      "target": "xg-vid-m6"
+    },
+    {
+      "id": "xge-13",
+      "source": "xg-role-lead-gala",
+      "target": "xg-vid-m6"
+    },
+    {
+      "id": "xge-14",
+      "source": "xg-vid-m1",
+      "target": "xg-editor"
+    },
+    {
+      "id": "xge-15",
+      "source": "xg-vid-m2-lead",
+      "target": "xg-editor"
+    },
+    {
+      "id": "xge-16",
+      "source": "xg-vid-m2-m1",
+      "target": "xg-editor"
+    },
+    {
+      "id": "xge-17",
+      "source": "xg-vid-m3-1",
+      "target": "xg-editor"
+    },
+    {
+      "id": "xge-18",
+      "source": "xg-vid-m5",
+      "target": "xg-editor"
+    },
+    {
+      "id": "xge-19",
+      "source": "xg-vid-m6",
+      "target": "xg-editor"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { REPO_ROOT } from '../paths.ts';
 import {
   allowedTemplateMediaOrigins,
   DEFAULT_PRISM_OPENTV_RESOURCE_ID,
@@ -55,10 +55,6 @@ export interface PrismTemplateCatalogOptions {
   extraAllowedOrigins?: string[];
   /** Override manifest/main base URL for deterministic local tests. */
   channelBaseUrlOverride?: string;
-}
-
-function defaultRepoRoot(): string {
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 }
 
 function defaultCacheDir(): string {
@@ -116,7 +112,7 @@ export async function readBoundedResponse(response: Response, maxBytes: number):
 }
 
 export async function loadRepositoryTemplates(
-  repoRoot: string = defaultRepoRoot(),
+  repoRoot: string = REPO_ROOT,
 ): Promise<WorkflowTemplate[]> {
   const workflowsDir = path.join(repoRoot, 'templates', 'workflows');
   if (!existsSync(workflowsDir)) return [];
@@ -251,7 +247,7 @@ export class PrismTemplateCatalog {
       process.env.OPENTV_PRISM_RESOURCE_ID ??
       DEFAULT_PRISM_OPENTV_RESOURCE_ID
     ).trim();
-    this.repoRoot = path.resolve(options.repoRoot ?? defaultRepoRoot());
+    this.repoRoot = path.resolve(options.repoRoot ?? REPO_ROOT);
     this.cacheDir = path.resolve(options.cacheDir ?? defaultCacheDir(), API_ENV === 'test' ? 'test' : '.');
     this.fetcher = options.fetcher ?? globalThis.fetch;
     this.extraAllowedOrigins = [...(options.extraAllowedOrigins ?? [])];
