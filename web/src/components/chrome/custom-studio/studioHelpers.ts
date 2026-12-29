@@ -275,6 +275,7 @@ export function buildLibraryRequestSpec(params: {
   return {
     action,
     ids,
+    studioKind: action === "style" ? item?.kind : undefined,
     fullCast: full,
     options: options.map((a) => a.id),
     inputs,

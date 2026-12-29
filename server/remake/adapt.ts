@@ -1514,6 +1514,7 @@ export class AdaptService {
         position: { x: 460, y: 60 + idx * 310 },
         data: {
           label: `角色定妆 · ${c.name}`,
+          studioItem: { kind: '角色', kindSource: 'entry' },
           nodeType: 'image',
           status: lockedRef ? 'completed' : 'idle',
           model: imageModel,
@@ -1545,6 +1546,7 @@ export class AdaptService {
         position: { x: 460, y: sceneStartY + idx * 290 },
         data: {
           label: `场景设定 · ${s.name}`,
+          studioItem: { kind: '场景', kindSource: 'entry' },
           nodeType: 'image',
           status: 'idle',
           model: imageModel,
@@ -1613,6 +1615,7 @@ export class AdaptService {
         position: { x: 880, y },
         data: {
           label: `${sTag} 首帧 · ${shot.title}`,
+          studioItem: { kind: '分镜图', kindSource: 'entry' },
           nodeType: 'image',
           status: 'idle',
           model: imageModel,

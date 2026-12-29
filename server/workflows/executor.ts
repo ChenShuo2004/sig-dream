@@ -3707,6 +3707,7 @@ export class WorkflowExecutor {
         position: { x: baseX, y },
         data: {
           label: `分镜 ${shot.index} 画面 · ${shot.title}`,
+          studioItem: { kind: '分镜图', kindSource: 'entry' },
           nodeType: 'image',
           status: 'idle',
           prompt: shot.visualPrompt,

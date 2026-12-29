@@ -65,6 +65,7 @@ export function removeStudioKey(key: string): void {
 }
 
 import { initialCustom, type Custom } from "../../../../../shared/master-custom.ts";
+import { restoreLibrary } from "../../../../../shared/studio-library.ts";
 import type { CanvasDocument } from "../../../../../shared/types.ts";
 
 export function restoreDraft(key: string, src: CanvasDocument) {
@@ -80,7 +81,7 @@ export function restoreDraft(key: string, src: CanvasDocument) {
   for (const field of ["scripts", "roles", "images", "photos", "refs", "items", "forms", "videos", "shotEdits", "renames"] as const) {
     if (!stored[field] || typeof stored[field] !== "object" || Array.isArray(stored[field])) delete stored[field];
   }
-  return { ...draft, ...stored };
+  return restoreLibrary(src, { ...draft, ...stored });
 }
 
 export type StudioSnapshot = {

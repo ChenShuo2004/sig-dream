@@ -178,6 +178,7 @@ test("buildLibraryRequestSpec 区分专业工作台与引导模式的 cast 选�
     resolveRefs,
   });
   assert.equal(styleSpec.ratio, "3:4");
+  assert.equal(styleSpec.studioKind, "角色");
   assert.deepEqual(
     styleSpec.inputs.map((a) => a.id),
     ["role-orig", "new-portrait"],

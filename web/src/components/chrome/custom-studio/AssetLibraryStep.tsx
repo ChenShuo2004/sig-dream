@@ -232,14 +232,15 @@ function AssetItemEditor({
           素材分类
           <select
             disabled={!!costumes.length}
-            value={item.kind}
+            value={item.kindSource === "fallback" ? "" : item.kind}
             onChange={(e) => {
               const k = e.target.value as Kind;
-              update(item, { kind: k, owner: undefined, parts: undefined });
+              update(item, { kind: k, kindSource: "manual", owner: undefined, parts: undefined });
               move(3 + kinds.indexOf(k));
               openItem(item.id);
             }}
           >
+            {item.kindSource === "fallback" && <option disabled value="">待确认（暂列分镜图）</option>}
             {kinds.map((k) => (
               <option key={k}>{k}</option>
             ))}
@@ -477,7 +478,7 @@ export function AssetLibraryStep({
                     <span className="st-title">{code?.[2] ?? label}</span>
                     <small>
                       {code && <span>{code[1]}</span>}
-                      <span>{meta}</span>
+                      <span>{a.kindSource === "fallback" ? "分类待确认" : meta}</span>
                     </small>
                   </span>
                 </StudioButton>

@@ -1,10 +1,11 @@
 import type { AssetRef, CanvasDocument } from "./types.ts";
-export const kinds = ["角色", "造型", "场景", "道具", "分镜图"] as const;
-export type Kind = (typeof kinds)[number];
+import { classifyStudioItem, type Kind } from "./studio-classification.ts";
+export { kinds, type Kind } from "./studio-classification.ts";
 export type Item = {
   id: string;
   name: string;
   kind: Kind;
+  kindSource?: "manual" | "entry" | "auto" | "fallback";
   owner?: string;
   group?: string;
   strength?: number;
@@ -38,32 +39,38 @@ export function referenceName(item: Item, items: Item[], roles?: Record<string, 
 }
 export function catalog(src: CanvasDocument, d: Library) {
   const items: Item[] = [];
+  const shotImages = new Set(src.nodes.flatMap(n =>
+    (n.data.scriptShots ?? []).map(shot => shot.imageNodeId)));
+  const seen = new Set<string>();
   for (const n of src.nodes) {
-    const a = n.data.outputAssets?.[0];
     if (n.type !== "image") continue;
-    const name = n.data.label;
-    const kind: Kind =
-      /^角色\s*\d+|人物设定|角色设定/.test(name) || a?.category === "character"
-        ? "角色"
-        : /奖杯|邀请票|产品|道具|标志|Logo/i.test(name)
-          ? "道具"
-          : /六人|七人|老板|群像|人物|冲锋|片名|庆祝|讨论|背影|角色特写/.test(
-                name,
-              )
-            ? "分镜图"
-            : "场景";
-    items.push({
-      id: n.id,
-      name,
-      kind,
-      ...(n.data.studioItem as Partial<Item>),
-      ...d.items?.[n.id],
-      original: a?.kind === "image" ? a : undefined,
-    });
+    seen.add(n.id);
+    const meta = n.data.studioItem as Partial<Item> | undefined;
+    const edit = d.items?.[n.id];
+    items.push(classifyStudioItem({
+      ...meta, ...edit, id: n.id,
+      name: edit?.name ?? meta?.name ?? n.data.label,
+      kindSource: edit?.kindSource ?? (edit?.kind && edit.kind !== meta?.kind ? undefined : meta?.kindSource),
+      original: n.data.outputAssets?.find(a => a.kind === "image"),
+    }, n, shotImages.has(n.id)));
   }
   for (const i of Object.values(d.items ?? {}))
-    if (!items.some((x) => x.id === i.id) && !i.original) items.push(i);
+    if (i && !seen.has(i.id) && !i.original) items.push(classifyStudioItem(i));
   return items.filter((i) => !i.hidden);
+}
+
+// Only persist corrections to entries already in the draft. Never copy a
+// whole canvas into localStorage, or mutate the template or a saved snapshot.
+export function restoreLibrary<T extends Library>(src: CanvasDocument, draft: T): T {
+  if (!draft.items) return draft;
+  const items = { ...draft.items };
+  for (const { id, kind, kindSource } of catalog(src, draft)) {
+    const old = items[id];
+    if (old && (old.kind !== kind || old.kindSource !== kindSource)) {
+      items[id] = { ...old, kind, kindSource };
+    }
+  }
+  return { ...draft, items };
 }
 export function bindings(src: CanvasDocument, d: Library, id: string) {
   const images = new Set(

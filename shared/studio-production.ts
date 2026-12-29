@@ -1,9 +1,11 @@
 import { libVideoFormat, libVideoProblem, studioModels, type StudioChannel } from "./studio-channel.ts";
 import { referenceProblems } from "./studio-preflight.ts";
+import type { Kind } from "./studio-library.ts";
 import type { AssetRef, CanvasNode, ModelDescriptor } from "./types.ts";
 export type JobType = "style" | "detect" | "cast" | "script" | "video";
 export type RequestSpec = {
   action: JobType;
+  studioKind?: Kind;
   ids: string[];
   options?: string[];
   fullCast?: boolean;
@@ -87,6 +89,9 @@ export function productionNode(
       nodeType: type,
       status: "idle",
       label: s.label,
+      ...(s.action === "style" && s.studioKind
+        ? { studioItem: { kind: s.studioKind, kindSource: "entry" } }
+        : {}),
       model: m.id,
       providerId: m.providerId,
       ...(type !== "text" ? { studioChannel: m.providerId === "libtv" ? "libtv" : "test" } : {}),

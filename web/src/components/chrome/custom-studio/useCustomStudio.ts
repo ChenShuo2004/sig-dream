@@ -21,6 +21,7 @@ import {
   catalog,
   kinds,
   parseAssignments,
+  restoreLibrary,
   selectedArt,
   usableImage,
   type Item,
@@ -129,7 +130,7 @@ export function useCustomStudio({
   function restoreSnapshot(id: string) {
     const hit = snapshots.find((s) => s.id === id);
     if (!hit) return;
-    set(structuredClone(hit.draft));
+    set(restoreLibrary(src, structuredClone(hit.draft)));
     say("已恢复修订快照 · " + hit.name);
   }
 
@@ -194,11 +195,6 @@ export function useCustomStudio({
   const pictures = src.nodes.filter(
     (n) => n.type === "image" && n.data.outputAssets?.[0]?.kind === "image",
   );
-  const roles = pictures.filter(
-    (n) =>
-      /^角色\s*\d+|人物设定|角色设定/.test(n.data.label) ||
-      n.data.outputAssets?.[0].category === "character",
-  );
   const shots = orderedShots(src);
   const idx = Math.max(0, shots.findIndex(n => n.id === selectedShot));
   const shot = shots[idx];
@@ -252,6 +248,8 @@ export function useCustomStudio({
   }
 
   const items = useMemo(() => catalog(src, d), [src, d]);
+  const roleIds = new Set(items.filter(i => i.kind === "角色").map(i => i.id));
+  const roles = pictures.filter(n => roleIds.has(n.id));
   const originalItems = useMemo(() => catalog(src, {}), [src]);
   const get = (id: string) => items.find((x) => x.id === id);
   const art = (i: Item) => selectedArt(i, d.images);
@@ -346,6 +344,7 @@ export function useCustomStudio({
     const i: Item = {
       id,
       kind: k,
+      kindSource: "entry",
       name: "新" + k + " " + number,
       owner,
     };
@@ -434,6 +433,7 @@ export function useCustomStudio({
     return {
       action,
       ids: [i.id],
+      studioKind: i.kind,
       label: "同风格生成 · " + name(i),
       prompt: spec.prompt,
       inputs: spec.inputs,

@@ -995,6 +995,7 @@ export class RemakeService {
     const editor = 'remake-editor-final';
     nodes.push({ id: actor, type: 'image', position: { x: 60, y: 120 }, data: {
       nodeType: 'image', label: '主演参考照', status: r.actorPhotoUrl ? 'completed' : 'idle',
+      studioItem: { kind: '角色', kindSource: 'entry' },
       prompt: r.actorPrompt, model: r.imageModel, outputAssets: refs(r.actorPhotoUrl),
     } });
     for (const s of r.shots) {
@@ -1004,6 +1005,7 @@ export class RemakeService {
       const label = 'S' + String(s.index + 1).padStart(2, '0');
       nodes.push({ id: prefix + '-img', type: 'image', position: { x: 420, y }, data: {
         label: label + ' 首帧', nodeType: 'image', model: s.imageModelUsed || r.imageModel,
+        studioItem: { kind: '分镜图', kindSource: 'entry' },
         status: s.keepOriginal ? 'completed' : s.keyframeStatus, prompt: plan.prompt, aspectRatio: r.aspectRatio,
         inputAssets: refs(...plan.paths), outputAssets: refs(s.keepOriginal ? s.origFrameUrl : s.cloneFrameUrl),
         errorMessage: s.keyframeStatus === 'error' ? s.error : undefined,

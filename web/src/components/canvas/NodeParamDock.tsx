@@ -1163,6 +1163,9 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
   useEffect(() => {
     if (openedForPreflight) return;
     if (node.type !== 'image' && node.type !== 'video') return;
+    // Inspecting imported media must not round a finished cut to a model
+    // preset or invalidate its output. Explicit model changes reconcile below.
+    if (node.data.status === 'completed' && node.data.outputAssets?.some(a => a.kind === node.type)) return;
     if (!effectiveModel && (node.type === 'image' || modelId)) return;
     const patch = reconcileDockParams(node.data, effectiveModel);
     // Selecting a Director recording or its restyle node must preserve the cinema
@@ -1177,6 +1180,8 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
     openedForPreflight,
     node.id,
     node.type,
+    node.data.status,
+    node.data.outputAssets,
     modelId,
     node.data.mode,
     node.data.aspectRatio,

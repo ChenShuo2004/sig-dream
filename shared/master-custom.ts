@@ -115,7 +115,16 @@ export function customize(src: CanvasDocument, d: Custom) {
     dirty,
     { preserveStoryStructure: true },
   );
+  const byId = new Map(items.map(i => [i.id, i]));
   for (const n of plan.draft.nodes) {
+    const item = byId.get(n.id);
+    if (n.type === "image" && item && (n.data.studioItem || n.data.label !== item.name)) {
+      // Preserve the resolved class when a rename removes the identifying code.
+      n.data.studioItem = {
+        ...(n.data.studioItem as object),
+        kind: item.kind, kindSource: item.kindSource,
+      };
+    }
     if (n.type === "image" && d.roles[n.id]?.trim()) {
       if (!src.nodes.some((a) => a.id === n.id)) n.data.label = d.roles[n.id];
       if (n.data.studioItem)

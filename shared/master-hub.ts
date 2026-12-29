@@ -10,7 +10,7 @@ export function localMaster(parts:Part[]){
    const row=j*490, source='frame-'+j,target='shot-'+j;
    const ratio=frame.width&&frame.height&&frame.width<frame.height?'9:16':'16:9';
    const label=serial(j)+' · '+start.toFixed(1)+'–'+(start+len).toFixed(1)+' 秒';
-   nodes.push({id:source,type:'image',position:{x:0,y:row},data:{label:'分镜 '+label,nodeType:'image',status:'completed',outputAssets:[frame],studioItem:{kind:'分镜图'}}},
+   nodes.push({id:source,type:'image',position:{x:0,y:row},data:{label:'分镜 '+label,nodeType:'image',status:'completed',outputAssets:[frame],studioItem:{kind:'分镜图',kindSource:'entry'}}},
     {id:target,type:'video',position:{x:660,y:row},data:{label,nodeType:'video',status:'completed',aspectRatio:ratio,durationSec:Math.max(4,Math.round(len)),studioRange:[start,start+len],outputAssets:[clip],prompt:'参照图1的构图、光线与主体，保持场景连续。'}});
    edges.push({id:'ref-'+j,source,target});
  });
@@ -20,11 +20,11 @@ export function fromAnalysis(a:AdaptAnalysis,d?:AdaptDraft|null){
  const items:Record<string,Item>={},refs:Record<string,string[]>={};
  for(const c of d?.characters??a.characters){
    const id='role-'+c.id;
-   items[id]={id,name:c.name,kind:'角色',note:'visualPrompt' in c?c.visualPrompt:c.appearance};
+   items[id]={id,name:c.name,kind:'角色',kindSource:'entry',note:'visualPrompt' in c?c.visualPrompt:c.appearance};
  }
  for(const scene of d?.scenes??[]){
    const id='scene-'+scene.id;
-   items[id]={id,name:scene.name,kind:'场景',note:scene.visualPrompt};
+   items[id]={id,name:scene.name,kind:'场景',kindSource:'entry',note:scene.visualPrompt};
  }
  const nodes:CanvasNode[]=(d?.shots??a.beats).map((s,j)=>{
    const id='shot-'+j;

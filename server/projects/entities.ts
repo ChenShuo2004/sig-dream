@@ -291,6 +291,7 @@ ${sourceText}
         },
         data: {
           label: `角色三视图 · ${char.name}`,
+          studioItem: { kind: '角色', kindSource: 'entry' },
           nodeType: 'image',
           status: 'idle',
           mode: 'text-to-image',
