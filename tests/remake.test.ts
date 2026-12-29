@@ -455,7 +455,7 @@ test('standalone home streams the remake videos and uses compressed posters', as
   }
 });
 
-test('desktop ships only the cover and analysis video resolved for each built-in sample', async context => {
+test('desktop ships the Yangguang master and only the cover and analysis video for each remake sample', async context => {
   const { app, service } = await fixture(context);
   const samples = service.listSamples();
   assert.deepEqual(samples.map(sample => sample.id).sort(), ['sample-cyber-changan', 'sample-neon-rain']);
@@ -480,7 +480,7 @@ test('desktop ships only the cover and analysis video resolved for each built-in
   const resources = config.extraResources.filter((entry: { from: string }) => entry.from === '../examples');
   assert.equal(resources.length, 1);
   assert.equal(resources[0].to, 'app-server/examples');
-  assert.deepEqual(resources[0].filter.sort(), files.sort());
+  assert.deepEqual(resources[0].filter.sort(), [...files, 'master-yangguang/**/*'].sort());
 });
 
 test('missing sample files return 404 on streaming and creation', async t => {

@@ -639,7 +639,7 @@ describe('desktop update entry points', () => {
     env = { ...env, OPENTV_CONFIG_PATH: config };
     const appData = path.join(home, 'appData');
     const paths = new Map([['appData', appData], ['home', home]]);
-    const profileName = channel === 'test' || testApi ? 'OpenTV Test' : 'OpenTV';
+    const profileName = channel === 'test' || testApi ? 'sig-dream Test' : 'sig-dream';
     const profile = path.join(appData, profileName);
     // Exercise both a fresh profile and an upgrade missing Crashpad and logs.
     if (platform === 'win32') {
@@ -654,6 +654,7 @@ describe('desktop update entry points', () => {
       app: Object.assign(new EventEmitter(), {
         isPackaged: true,
         commandLine: { appendSwitch(name, value) {
+          if (platform === 'darwin' && name === 'use-mock-keychain') return assert.equal(value, undefined);
           assert.deepEqual([name, value], ['ignore-connections-limit', '127.0.0.1,localhost']);
         } },
         getGPUInfo: async () => ({}), getGPUFeatureStatus: () => ({}),
@@ -682,7 +683,7 @@ describe('desktop update entry points', () => {
         },
         setName(name) { names.push(name); },
         setAppUserModelId(id) {
-          assert.equal(id, profileName === 'OpenTV Test' ? 'io.opentv.desktop.candidate' : 'io.opentv.desktop');
+          assert.equal(id, profileName === 'sig-dream Test' ? 'com.chenshuo.sigdream.candidate' : 'com.chenshuo.sigdream');
         },
         async getApplicationInfoForProtocol() {
           if (startup.protocol === false) throw new Error('not registered');
@@ -690,7 +691,7 @@ describe('desktop update entry points', () => {
         },
         isDefaultProtocolClient(scheme, exe, args) {
           assert.equal(platform, 'win32');
-          assert.equal(scheme, profileName === 'OpenTV Test' ? 'opentv-update-candidate' : 'opentv-update');
+          assert.equal(scheme, profileName === 'sig-dream Test' ? 'opentv-update-candidate' : 'opentv-update');
           assert.equal(exe, 'C:\\Open TV\\OpenTV.exe');
           assert.deepEqual([...args], ['--']);
           return startup.protocol ?? true;
@@ -867,7 +868,7 @@ describe('desktop update entry points', () => {
     assert.deepEqual(proxyCalls, ['https://example.invalid/']);
     assert.equal(splashes.length, 1);
     if (platform === 'win32') assert.equal(await readFile(path.join(profile, 'Preferences'), 'utf8'), 'existing');
-    assert.deepEqual(names, platform === 'win32' ? ['OpenDesign TV'] : [profileName, 'OpenDesign TV']);
+    assert.deepEqual(names, platform === 'win32' ? ['sig-dream'] : [profileName, 'sig-dream']);
     return {
       launches, splashes, get starts() { return starts; },
       handlers, event, bridge, dialogs, result, updater, updates, actions, sidecarDir,
@@ -934,7 +935,7 @@ describe('desktop update entry points', () => {
 
   test('local Crashpad starts before windows and diagnostic IPC rejects foreign frames and origins', async t => {
     const { electron, logs, handlers, event, bridge } = await desktopFixture(t, 'linux', false);
-    assert.equal(electron.crashOptions.productName, 'OpenDesign TV');
+    assert.equal(electron.crashOptions.productName, 'sig-dream');
     assert.equal(electron.crashOptions.uploadToServer, false);
     const record = handlers.get('opentv:renderer-error');
     const file = path.join(logs, 'renderer.log');
@@ -1313,7 +1314,7 @@ describe('desktop update entry points', () => {
       ]);
       assert.equal(existsSync(f.marker), false);
       assert.equal(f.dialogs.length, 1);
-      assert.equal(f.dialogs[0].message, 'Unable to start OpenDesign TV');
+      assert.equal(f.dialogs[0].message, 'Unable to start sig-dream');
       const marker = JSON.parse(await readFile(path.join(f.logs, 'crash-marker.json'), 'utf8'));
       assert.equal(marker.reason, reason);
       assert.equal(marker.role, 'renderer');
@@ -1354,7 +1355,7 @@ describe('desktop update entry points', () => {
       ]);
       assert.deepEqual(f.actions, ['flush:1000', 'stop', 'quit']);
       assert.equal(f.dialogs.length, 1);
-      assert.equal(f.dialogs[0].message, 'Unable to start OpenDesign TV');
+      assert.equal(f.dialogs[0].message, 'Unable to start sig-dream');
       const marker = JSON.parse(await readFile(path.join(f.logs, 'crash-marker.json'), 'utf8'));
       assert.equal(marker.reason, reason);
       assert.equal(marker.role, 'renderer');
@@ -1385,7 +1386,7 @@ describe('desktop update entry points', () => {
     ]);
     assert.deepEqual(f.actions, ['flush:1000', 'stop', 'quit']);
     assert.equal(f.dialogs.length, 1);
-    assert.equal(f.dialogs[0].message, 'Unable to start OpenDesign TV');
+    assert.equal(f.dialogs[0].message, 'Unable to start sig-dream');
   });
 
   test('an error page revealed before load rejection cannot count as a launch or trigger a second recovery', async t => {
@@ -1403,7 +1404,7 @@ describe('desktop update entry points', () => {
     assert.deepEqual(f.actions, ['flush:1000', 'stop', 'quit']);
     assert.equal(f.dialogs.length, 1);
     assert.equal(message.mock.calls[0].arguments[0], f.window);
-    assert.equal(f.dialogs[0].message, 'Unable to start OpenDesign TV');
+    assert.equal(f.dialogs[0].message, 'Unable to start sig-dream');
   });
 
   test('only a loaded and revealed workspace can recover in place and mark the running session crashed', async t => {
@@ -1454,7 +1455,7 @@ describe('desktop update entry points', () => {
       ]);
       assert.deepEqual(f.actions, fail ? ['flush:1000', 'stop', 'quit'] : []);
       assert.equal(f.dialogs.length, fail ? 2 : 1);
-      if (fail) assert.equal(f.dialogs[1].message, 'Unable to start OpenDesign TV');
+      if (fail) assert.equal(f.dialogs[1].message, 'Unable to start sig-dream');
     }
   });
 
@@ -1506,7 +1507,7 @@ describe('desktop update entry points', () => {
       assert.deepEqual(states, [true, false]);
       assert.equal(fixture.checks, 1);
       assert.equal(dialogs.length, 1);
-      assert.equal(dialogs[0].message, zh ? 'OpenDesign TV 已是最新版本' : 'OpenDesign TV is up to date');
+      assert.equal(dialogs[0].message, zh ? 'sig-dream 已是最新版本' : 'sig-dream is up to date');
       assert.equal(dialogs[0].detail, zh ? '当前版本 0.1.0' : 'Current version: 0.1.0');
     }
   });
@@ -1525,7 +1526,7 @@ describe('desktop update entry points', () => {
         const file = menu.find(item => item.label === (zh ? '文件' : 'File'));
         assert.equal(file.submenu[0].label, zh ? '新建项目' : 'New Project');
         if (platform === 'darwin') {
-          assert.equal(menu[0].submenu[0].label, zh ? '关于 OpenDesign TV' : 'About OpenDesign TV');
+          assert.equal(menu[0].submenu[0].label, zh ? '关于 sig-dream' : 'About sig-dream');
           assert.equal(menu.find(item => item.role === 'windowMenu').label, zh ? '窗口' : 'Window');
         }
         if (platform !== 'win32') {
@@ -1535,7 +1536,7 @@ describe('desktop update entry points', () => {
         const pending = bridge.checkForUpdates();
         result.resolve({ isUpdateAvailable: false });
         await pending;
-        assert.equal(dialogs[0].message, zh ? 'OpenDesign TV 已是最新版本' : 'OpenDesign TV is up to date');
+        assert.equal(dialogs[0].message, zh ? 'sig-dream 已是最新版本' : 'sig-dream is up to date');
         assert.equal(dialogs[0].detail, zh ? '当前版本 0.1.0' : 'Current version: 0.1.0');
         assert.equal(dialogs[0].buttons[0], zh ? '好' : 'OK');
         assert.equal(await bridge.selectFolder(), null);
@@ -1606,12 +1607,12 @@ describe('desktop update entry points', () => {
     assert.equal(fixture.menu[0].submenu[1].label, '检查更新…');
     result.reject(new Error('offline'));
     await pending;
-    assert.equal(dialogs[0].message, 'OpenDesign TV 检查更新失败');
+    assert.equal(dialogs[0].message, 'sig-dream 检查更新失败');
     await bridge.setLocale('system');
     assert.equal(fixture.menuCount, 3);
     assert.equal(fixture.menu[0].submenu[1].label, 'Check for Updates…');
     await bridge.checkForUpdates();
-    assert.equal(dialogs[1].message, 'OpenDesign TV could not check for updates');
+    assert.equal(dialogs[1].message, 'sig-dream could not check for updates');
   });
 
   test('release prompts, notifications and restart confirmations read the current language', async t => {
@@ -1624,18 +1625,18 @@ describe('desktop update entry points', () => {
       if (platform === 'darwin') native.emit('update-downloaded');
       await updates.check('startup');
       if (platform === 'linux') {
-        assert.equal(dialogs[0].message, '发现新版本 OpenDesign TV 0.1.1');
+        assert.equal(dialogs[0].message, '发现新版本 sig-dream 0.1.1');
         assert.equal(dialogs[0].buttons[0], '下载新版本');
         continue;
       }
-      assert.equal(fixture.toast.title, 'OpenDesign TV 0.1.1 已准备好');
+      assert.equal(fixture.toast.title, 'sig-dream 0.1.1 已准备好');
       if (platform === 'darwin') assert.equal(fixture.toast.actions[0].text, '立即重启');
       else assert.match(fixture.toast.toastXml, /点击此通知立即重启/);
       await bridge.checkForUpdates();
       assert.equal(dialogs[0].buttons[0], '立即重启');
       await bridge.setLocale('en-US');
       await bridge.checkForUpdates();
-      assert.equal(dialogs[1].message, 'Restart to install OpenDesign TV 0.1.1?');
+      assert.equal(dialogs[1].message, 'Restart to install sig-dream 0.1.1?');
       if (platform === 'darwin') {
         assert.equal(fixture.menu[0].submenu[2].label, 'Restart to Install 0.1.1');
       }
@@ -1670,7 +1671,7 @@ describe('desktop update entry points', () => {
       [nexuWinArgv, { updateToast: toastUri }],
       [nexuWinArgv, undefined],
       [nexuWinArgv, {}],
-      [['OpenTV.exe', '--source-app-id=io.opentv.desktop', '--original-process-start-time=13419045140000000',
+      [['OpenTV.exe', '--source-app-id=com.chenshuo.sigdream', '--original-process-start-time=13419045140000000',
         '--allow-file-access-from-files', '--', toastUri], { updateToast: toastUri }],
       [['OpenTV.exe', '--original-process-start-time', '--', toastUri], undefined],
     ]) {
@@ -1865,7 +1866,7 @@ describe('desktop update entry points', () => {
     for (const env of [{ OPENTV_PROJECTS_DIR: custom }, {}]) {
       const { bridge, sidecarDir, result } = await desktopFixture(t, 'win32', false, 'show', env);
       result.resolve({ isUpdateAvailable: false });
-      assert.equal(sidecarDir, env.OPENTV_PROJECTS_DIR ?? path.join(os.homedir(), 'OpenTVProjects'));
+      assert.equal(sidecarDir, env.OPENTV_PROJECTS_DIR ?? path.join(os.homedir(), 'SigDreamProjects'));
       assert.equal((await bridge.getAppInfo()).projectsDir, sidecarDir);
     }
   });
