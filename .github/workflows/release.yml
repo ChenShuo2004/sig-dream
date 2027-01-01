@@ -43,10 +43,10 @@ jobs:
       OPENTV_UPDATE_CHANNEL: none
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -62,7 +62,7 @@ jobs:
 
       - name: Restore native media tools cache
         id: media_cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             desktop/.media
@@ -120,7 +120,7 @@ jobs:
 
       - name: Upload macOS installers
         if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installers-${{ matrix.name }}
           path: |
@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload Windows installers
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installers-${{ matrix.name }}
           path: |
@@ -146,10 +146,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download all installers
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: installers-*
           path: release-assets
